@@ -3,7 +3,7 @@ import { processSubmission } from "@/lib/workflow-engine";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export async function POST(request: Request) {
-  let body: { email?: unknown; name?: unknown; score?: unknown; completed?: unknown; website?: unknown };
+  let body: { email?: unknown; name?: unknown; score?: unknown; completed?: unknown; website?: unknown; applicationType?: unknown; message?: unknown; stage?: unknown; consent?: unknown };
   try {
     body = await request.json() as typeof body;
   } catch {
@@ -38,12 +38,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   }
   const result = await processSubmission({
-    submissionType: "assessment",
+    submissionType: body.applicationType === "accelerator" ? "accelerator_application" : "assessment",
     name,
     email,
     page,
-    source: "website_assessment",
-    payload: { score, completed: true, identityEstablished: true },
+    source: body.applicationType === "accelerator" ? "website_accelerator" : "website_assessment",
+    stage: typeof body.stage === "string" ? body.stage : undefined,
+    message: typeof body.message === "string" ? body.message : undefined,
+    payload: {
+      score,
+      completed: true,
+      identityEstablished: true,
+      applicationType: typeof body.applicationType === "string" ? body.applicationType : "assessment",
+      consent: body.consent === true,
+    },
   });
   return NextResponse.json({ ok: true, leadId: result.leadId }, { status: 201 });
 }

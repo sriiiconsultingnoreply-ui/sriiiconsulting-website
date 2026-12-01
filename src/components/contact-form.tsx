@@ -27,6 +27,8 @@ export function ContactForm() {
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "We couldn't send your message. Please try again.");
       trackGaEvent("contact_submission", { page_source: "/contact" });
+      trackGaEvent("contact_form_submit", { page_source: "/contact" });
+      trackGaEvent("generate_lead", { page_source: "/contact" });
       setState("success");
       form.reset();
     } catch (caught) {

@@ -23,12 +23,17 @@ export function AcceleratorEnrollmentForm() {
           score: 12,
           name: values.name,
           email: values.email,
+          stage: values.stage,
+          applicationType: "accelerator",
+          consent: values.consent === "on",
           message: JSON.stringify({ ...values, applicationType: "accelerator" }),
         }),
       });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "Unable to submit your application.");
       trackGaEvent("accelerator_application", { page_source: "/enroll" });
+      trackGaEvent("accelerator_signup", { page_source: "/enroll" });
+      trackGaEvent("generate_lead", { page_source: "/enroll" });
       setState("success");
       form.reset();
     } catch (caught) {

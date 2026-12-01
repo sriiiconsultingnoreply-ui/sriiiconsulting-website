@@ -24,6 +24,7 @@ export function SiteFooter() {
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "Unable to subscribe.");
       trackGaEvent("newsletter_subscription", { page_source: window.location.pathname });
+      trackGaEvent("newsletter_signup", { page_source: window.location.pathname });
       setNewsletterStatus("You're subscribed.");
       form.reset();
     } catch (error) {
@@ -55,7 +56,7 @@ export function SiteFooter() {
           <h3>Get in touch</h3>
           <Link href="/about">Our story</Link>
           <Link href="/contact">Contact us</Link>
-          <a href="mailto:hello@sriiiconsulting.com">hello@sriiiconsulting.com</a>
+          <a href="mailto:coach.reed@sriiiconsulting.org">coach.reed@sriiiconsulting.org</a>
           <Link
             className="footer-link-cta"
             href={bookingCta.destination}

@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
   const supabase = getSupabaseAdmin();
   if (!supabase) {
-    return NextResponse.json({ error: "Booking storage is unavailable. Please contact hello@sriiiconsulting.com." }, { status: 503 });
+    return NextResponse.json({ error: "Booking storage is unavailable. Please email coach.reed@sriiiconsulting.org." }, { status: 503 });
   }
 
   const bookingId = randomUUID();

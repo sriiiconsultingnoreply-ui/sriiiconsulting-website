@@ -92,7 +92,7 @@ export async function sendTransactionalEmail(input: {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const info = await smtp.sendMail({
-        from: `"SriiiConsulting" <${process.env.MAIL_FROM || "noreply@sriiiconsulting.org"}>`,
+        from: `"SriiiConsulting" <noreply@sriiiconsulting.org>`,
         to: input.to,
         replyTo: process.env.CRM_MAIL_REPLY_TO || process.env.MAIL_FROM || process.env.SMTP_USER,
         subject: input.subject,

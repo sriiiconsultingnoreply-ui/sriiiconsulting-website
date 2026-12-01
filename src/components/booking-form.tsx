@@ -33,6 +33,7 @@ export function BookingForm() {
       const result = await response.json() as { error?: string; bookingId?: string };
       if (!response.ok) throw new Error(result.error || "We couldn't submit your booking request.");
       trackGaEvent("booking_request", { page_source: "/booking" });
+      trackGaEvent("generate_lead", { page_source: "/booking" });
       setBookingId(result.bookingId || "");
       setState("success");
       form.reset();

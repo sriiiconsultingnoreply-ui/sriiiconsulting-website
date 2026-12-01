@@ -2,7 +2,7 @@
 
 ## GA4
 
-- Measurement ID: `G-00RB9ZSJYB`
+- Browser Measurement ID: `G-P1DNDGG9YP` (verified on the `https://sriiiconsulting.org` GA4 web stream)
 - App Router page-view tracking uses the active route and excludes duplicate automatic page views.
 - UTM, GCLID and FBCLID attribution is captured in session storage.
 - Consent Mode defaults to denied and uses an on-page privacy choice.

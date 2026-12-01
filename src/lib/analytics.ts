@@ -4,7 +4,7 @@ declare global {
   }
 }
 
-export const GA_MEASUREMENT_ID = "G-00RB9ZSJYB";
+export const GA_MEASUREMENT_ID = "G-P1DNDGG9YP";
 
 export function trackGaEvent(
   eventName: string,

@@ -17,11 +17,55 @@ export type SubmissionInput = {
   payload?: Record<string, unknown>;
 };
 
+function fallbackDuplicateIntelligence(input: SubmissionInput): LeadIntelligence {
+  const name = input.name.trim().split(/\s+/).filter(Boolean);
+  return {
+    firstName: name[0] || "",
+    lastName: name.slice(1).join(" "),
+    intent: input.submissionType,
+    businessStage: input.stage || "Not provided",
+    industry: "Not provided",
+    mainChallenge: input.message || "Not provided",
+    coachingInterest: input.interest || "General coaching",
+    urgency: input.submissionType === "booking_request" ? "high" : "medium",
+    leadPriority: input.submissionType === "booking_request" ? "high" : "medium",
+    spamProbability: 0.08,
+    relevantResource: "SriiiConsulting Smart Hustler Toolkit",
+    recommendedNextAction: "Review existing submission to avoid duplicate follow-up.",
+    personalisationContext: name[0] ? `Address ${name[0]} personally.` : "Use a warm, general greeting.",
+    factualContext: input.message || "No additional submitted context.",
+    source: "fallback",
+  };
+}
+
 export async function processSubmission(input: SubmissionInput) {
   const supabase = getSupabaseAdmin();
   const leadId = input.id || randomUUID();
   let automationRunId = "";
   const email = input.email.trim().toLowerCase();
+
+  if (supabase && email) {
+    const recent = await supabase
+      .from("lead_submissions")
+      .select("id")
+      .eq("email", email)
+      .eq("type", input.submissionType)
+      .gte("created_at", new Date(Date.now() - 10 * 60 * 1000).toISOString())
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (!recent.error && recent.data?.length) {
+      return {
+        leadId: String(recent.data[0].id),
+        intelligence: fallbackDuplicateIntelligence(input),
+        duplicate: true,
+      } as {
+        leadId: string;
+        intelligence: LeadIntelligence;
+        duplicate: true;
+      };
+    }
+  }
+
   const intelligence = await analyseLead({
     name: input.name,
     email,
@@ -37,7 +81,7 @@ export async function processSubmission(input: SubmissionInput) {
       status: "running",
       source_id: leadId,
     }).select("id").single();
-    automationRunId = String(run.data?.id || "");
+    automationRunId = run.error ? "" : String(run.data?.id || "");
     await supabase.from("lead_submissions").upsert({
       id: leadId,
       type: input.submissionType,
@@ -87,6 +131,41 @@ export async function processSubmission(input: SubmissionInput) {
         status: "todo",
         priority: intelligence.leadPriority === "high" ? "high" : "medium",
       }, { onConflict: "id" });
+    }
+
+    if (input.submissionType === "newsletter") {
+      try {
+        await supabase.from("crm_communication_consent").upsert({
+          email,
+          consent_type: "newsletter",
+          granted: input.payload?.consent === true,
+          source: input.source,
+        }, { onConflict: "email,consent_type" });
+      } catch {
+        // Optional until the automation migration is applied.
+      }
+    }
+
+    try {
+      await supabase.from("crm_ai_recommendations").insert({
+        contact_email: email,
+        source_type: input.submissionType,
+        source_id: leadId,
+        observation: intelligence.mainChallenge,
+        evidence: {
+          submittedFacts: intelligence.factualContext,
+          intent: intelligence.intent,
+          businessStage: intelligence.businessStage,
+          leadPriority: intelligence.leadPriority,
+          aiSource: intelligence.source,
+        },
+        recommended_action: intelligence.recommendedNextAction,
+        confidence: intelligence.leadPriority === "high" ? 0.85 : 0.65,
+        human_approval_required: true,
+        status: "pending",
+      });
+    } catch {
+      // Optional until the automation migration is applied.
     }
   }
 

@@ -23,7 +23,7 @@ export default function ContactPage() {
             <Eyebrow>HOW CAN WE HELP?</Eyebrow>
             <h2>Tell us what you are building.</h2>
             <p>Our team typically responds within one business day. Choose the method that works best for you.</p>
-            <div className="contact-card"><span className="icon-bubble"><Mail size={20} /></span><div><h3>Email us</h3><p>For general inquiries and coaching details.</p><a href="mailto:hello@sriiiconsulting.com">hello@sriiiconsulting.com</a></div></div>
+            <div className="contact-card"><span className="icon-bubble"><Mail size={20} /></span><div><h3>Email us</h3><p>For general inquiries and coaching details.</p><a href="mailto:coach.reed@sriiiconsulting.org">coach.reed@sriiiconsulting.org</a></div></div>
             <div className="contact-card"><span className="icon-bubble"><CalendarDays size={20} /></span><div><h3>Book a call</h3><p>Request a discovery or coaching session.</p><a href="/booking">Book a Session</a></div></div>
             <div className="contact-card"><span className="icon-bubble"><MapPin size={20} /></span><div><h3>Location</h3><p>Remote-first coaching, based in London.</p><strong>United Kingdom / Remote</strong></div></div>
           </div>
@@ -35,7 +35,7 @@ export default function ContactPage() {
         <div className="faq-list">
           <details><summary>What happens in a discovery call?</summary><p>We&apos;ll learn about your business, what you want to change, and whether our coaching is a good fit. There is no pressure to sign up.</p></details>
           <details><summary>Do you work with clients outside the UK?</summary><p>Yes. Our coaching is remote-first, and we work with founders wherever they are based.</p></details>
-          <details><summary>How soon will I hear back?</summary><p>We aim to reply to every inquiry within one business day. You can also email us directly at hello@sriiiconsulting.com.</p></details>
+          <details><summary>How soon will I hear back?</summary><p>We aim to reply to every inquiry within one business day. You can also email us directly at coach.reed@sriiiconsulting.org.</p></details>
         </div>
       </section>
     </>

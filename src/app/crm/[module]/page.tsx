@@ -5,7 +5,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
 
-type PageProps = { params: Promise<{ module: string }> };
+type PageProps = { params: Promise<{ module: string }>; searchParams?: Promise<{ q?: string }> };
 
 const titles: Record<string, string> = {
   contacts: "Leads and Contacts",
@@ -38,10 +38,11 @@ function formatRow(row: Record<string, unknown>) {
   ].filter((value) => value !== undefined && value !== null && value !== "").slice(0, 5);
 }
 
-export default async function CrmModulePage({ params }: PageProps) {
+export default async function CrmModulePage({ params, searchParams }: PageProps) {
   const session = await getCrmSession();
   if (!session) redirect("/crm/login");
   const { module } = await params;
+  const query = ((await searchParams)?.q || "").trim().toLowerCase();
   const title = titles[module] || "CRM Module";
   const supabase = getSupabaseAdmin();
 
@@ -85,6 +86,11 @@ export default async function CrmModulePage({ params }: PageProps) {
   } else {
     unavailable = true;
   }
+  if (query) {
+    rows = rows.filter((row) =>
+      JSON.stringify(row).toLowerCase().includes(query),
+    );
+  }
 
   return (
     <main className="crm-page">
@@ -92,6 +98,12 @@ export default async function CrmModulePage({ params }: PageProps) {
         <div><span className="crm-kicker">SRIII CONSULTING · CRM</span><h1>{title}</h1></div>
         <Link className="crm-logout" href="/crm">Executive overview</Link>
       </header>
+      {["contacts", "enquiries", "bookings", "follow-ups", "automation", "cleaning"].includes(module) && (
+        <form className="crm-search" method="get">
+          <input name="q" defaultValue={query} placeholder={`Search ${title.toLowerCase()}...`} />
+          <button type="submit">Search</button>
+        </form>
+      )}
 
       {module === "settings" ? (
         <section className="crm-section">
@@ -102,7 +114,7 @@ export default async function CrmModulePage({ params }: PageProps) {
             <article className="crm-module"><div><strong>SMTP</strong><span>{process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS ? "Configured" : "Unavailable"}</span></div></article>
             <article className="crm-module"><div><strong>Google Analytics</strong><span>{process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ? "Measurement configured; Data API credentials unavailable unless separately configured" : "Unavailable"}</span></div></article>
             <article className="crm-module"><div><strong>CoachAccountable</strong><span>{process.env.COACH_ACCOUNTABLE_API_ID && process.env.COACH_ACCOUNTABLE_API_KEY ? "Configured" : "Unavailable"}</span></div></article>
-            <article className="crm-module"><div><strong>Constant Contact</strong><span>Not connected</span></div></article>
+            <article className="crm-module"><div><strong>Constant Contact</strong><span>Tracker configured; API not connected</span></div></article>
           </div>
         </section>
       ) : unavailable ? (
@@ -124,6 +136,9 @@ export default async function CrmModulePage({ params }: PageProps) {
                 {formatRow(row).map((value, valueIndex) => (
                   <span key={valueIndex}>{String(value)}</span>
                 ))}
+                {module === "contacts" && typeof row.email === "string" && (
+                  <Link className="crm-record-link" href={`/crm/contacts/${encodeURIComponent(row.email)}`}>Open profile</Link>
+                )}
               </article>
             ))}
           </div>

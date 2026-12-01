@@ -8,11 +8,13 @@ export async function POST() {
 
   const supabase = getSupabaseAdmin();
   if (!supabase) return NextResponse.json({ error: "Supabase is unavailable." }, { status: 503 });
-  const [contacts, leads, bookings, events] = await Promise.all([
+  const [contacts, leads, bookings, events, recentLeads, recentEvents] = await Promise.all([
     supabase.from("crm_contacts").select("id", { count: "exact", head: true }),
     supabase.from("lead_submissions").select("id", { count: "exact", head: true }),
     supabase.from("lead_submissions").select("id", { count: "exact", head: true }).eq("type", "booking_request"),
     supabase.from("funnel_events").select("id", { count: "exact", head: true }),
+    supabase.from("lead_submissions").select("type,status,payload,created_at").order("created_at", { ascending: false }).limit(100),
+    supabase.from("funnel_events").select("event_name,page,payload,created_at").order("created_at", { ascending: false }).limit(200),
   ]);
 
   const apiKey = process.env.GROQ_API_KEY;
@@ -27,6 +29,26 @@ export async function POST() {
     submissions: leads.count,
     bookingRequests: bookings.count,
     funnelEvents: events.count,
+    recentSubmissionTypes: (recentLeads.data || []).reduce<Record<string, number>>((counts, row) => {
+      const key = String(row.type || "other");
+      counts[key] = (counts[key] || 0) + 1;
+      return counts;
+    }, {}),
+    recentEventTypes: (recentEvents.data || []).reduce<Record<string, number>>((counts, row) => {
+      const key = String(row.event_name || "unknown");
+      counts[key] = (counts[key] || 0) + 1;
+      return counts;
+    }, {}),
+    recentLeads: (recentLeads.data || []).slice(0, 20).map((row) => ({
+      type: row.type,
+      createdAt: row.created_at,
+      status: row.status,
+    })),
+    recentEvents: (recentEvents.data || []).slice(0, 20).map((row) => ({
+      eventName: row.event_name,
+      page: row.page,
+      createdAt: row.created_at,
+    })),
   };
   const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",

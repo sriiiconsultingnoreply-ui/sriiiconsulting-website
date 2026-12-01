@@ -40,6 +40,7 @@ export function ReadinessAssessment() {
     if (!complete) return;
     const score = answers.reduce((total, answer) => total + answerScores[answer], 0);
     trackGaEvent("assessment_completed", { score });
+    trackGaEvent("assessment_complete", { score });
     void fetch("/api/assessment", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

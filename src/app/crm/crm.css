@@ -160,6 +160,21 @@
 .crm-main .crm-section { border: 0; border-radius: 12px; }
 .crm-main .crm-module { min-height: 78px; border-radius: 10px; }
 .crm-main .crm-record { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.crm-search { display:flex; gap:8px; margin:-14px 0 20px; }
+.crm-search input { min-width:260px; min-height:42px; padding:9px 12px; border:1px solid #dfe5ee; border-radius:9px; background:#fff; }
+.crm-search button { min-height:42px; padding:0 16px; border:0; border-radius:9px; color:#fff; background:#4c7fe8; font-weight:800; }
+.crm-record-link { color:#356bd6; font-size:10px; font-weight:800; text-align:right; }
+.crm-profile-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:26px 0; }
+.crm-profile-card { display:grid; gap:7px; min-height:100px; padding:17px; border:1px solid #e4e8ef; border-radius:10px; background:#fff; }
+.crm-profile-card span { color:#7d838d; font-size:10px; }
+.crm-profile-card strong { font-size:13px; overflow-wrap:anywhere; }
+.crm-profile-columns { display:grid; grid-template-columns:1.4fr .6fr; gap:16px; }
+.crm-timeline { display:grid; gap:8px; margin-top:16px; }
+.crm-timeline article { display:grid; gap:4px; padding:12px; border-left:2px solid #91a9df; background:#fafbfc; }
+.crm-timeline article span { color:#8a909b; font-size:9px; }
+.crm-timeline article strong { font-size:12px; }
+.crm-timeline article p { margin:0; font-size:11px; }
+.crm-empty { font-size:12px; }
 .crm-intelligence-strip {
   display:grid;
   grid-template-columns:.7fr 1.4fr auto;
@@ -194,4 +209,7 @@
   .crm-main { padding-bottom:64px; }
   .crm-main .crm-metrics { grid-template-columns:1fr 1fr; }
   .crm-main .crm-record { grid-template-columns:1fr; }
+  .crm-profile-grid { grid-template-columns:1fr 1fr; }
+  .crm-profile-columns { grid-template-columns:1fr; }
+  .crm-search input { min-width:0; width:100%; }
 }

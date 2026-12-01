@@ -97,3 +97,39 @@ test("Analytics and visual transformation foundations exist", () => {
   assert.equal(Boolean(pkg.dependencies["@vercel/analytics"]), true);
   assert.equal(Boolean(pkg.dependencies["@vercel/speed-insights"]), true);
 });
+
+test("GA browser measurement ID matches the verified production stream", () => {
+  const source = readFileSync(new URL("src/lib/analytics.ts", root), "utf8");
+  assert.match(source, /G-P1DNDGG9YP/);
+  assert.doesNotMatch(source, /G-00RB9ZSJYB/);
+});
+
+test("Transactional sender and legacy-address repair", () => {
+  const emailSource = readFileSync(new URL("src/lib/email-service.ts", root), "utf8");
+  assert.match(emailSource, /noreply@sriiiconsulting\.org/);
+  const publicSourceFiles = [
+    "src/app/contact/page.tsx",
+    "src/components/site-footer.tsx",
+    "src/app/api/booking/route.ts",
+  ];
+  for (const file of publicSourceFiles) {
+    const source = readFileSync(new URL(file, root), "utf8");
+    assert.doesNotMatch(source, /hello@sriiiconsulting\.com/);
+  }
+});
+
+test("Missing CRM migration is documented and contains required audit tables", () => {
+  const migration = readFileSync(new URL("supabase/migrations/20261201_automation_automation_center.sql", root), "utf8");
+  for (const table of [
+    "automation_email_deliveries",
+    "automation_runs",
+    "crm_cleaning_actions",
+    "crm_ai_recommendations",
+    "crm_approval_queue",
+    "crm_communication_consent",
+    "crm_contact_merges",
+  ]) {
+    assert.match(migration, new RegExp(`create table if not exists public\\.${table}`));
+  }
+  assert.doesNotMatch(migration, /drop table|truncate/i);
+});
