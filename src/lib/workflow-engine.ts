@@ -82,7 +82,7 @@ export async function processSubmission(input: SubmissionInput) {
       source_id: leadId,
     }).select("id").single();
     automationRunId = run.error ? "" : String(run.data?.id || "");
-    await supabase.from("lead_submissions").upsert({
+    const leadInsert = await supabase.from("lead_submissions").upsert({
       id: leadId,
       type: input.submissionType,
       name: input.name,
@@ -96,8 +96,11 @@ export async function processSubmission(input: SubmissionInput) {
         ai: intelligence,
       },
     }, { onConflict: "id" });
+    if (leadInsert.error) {
+      throw new Error(`Supabase lead submission storage failed: ${leadInsert.error.message}`);
+    }
 
-    await supabase.from("crm_contacts").upsert({
+    const contactUpsert = await supabase.from("crm_contacts").upsert({
       email,
       name: input.name,
       phone: input.phone || "",
@@ -108,8 +111,11 @@ export async function processSubmission(input: SubmissionInput) {
       status: intelligence.leadPriority === "high" ? "high_priority" : "new",
       updated_at: new Date().toISOString(),
     }, { onConflict: "email" });
+    if (contactUpsert.error) {
+      throw new Error(`Supabase CRM contact storage failed: ${contactUpsert.error.message}`);
+    }
 
-    await supabase.from("funnel_events").insert({
+    const eventInsert = await supabase.from("funnel_events").insert({
       event_name: `${input.submissionType}_submission`,
       page: input.page,
       session_id: "",
@@ -121,6 +127,9 @@ export async function processSubmission(input: SubmissionInput) {
         ai_source: intelligence.source,
       },
     });
+    if (eventInsert.error) {
+      throw new Error(`Supabase journey event storage failed: ${eventInsert.error.message}`);
+    }
 
     if (intelligence.leadPriority !== "low" && input.submissionType !== "newsletter") {
       await supabase.from("crm_team_tasks").upsert({

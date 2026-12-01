@@ -101,6 +101,9 @@ create table if not exists public.crm_communication_consent (
   revoked_at timestamptz
 );
 
+create unique index if not exists idx_crm_communication_consent_unique
+  on public.crm_communication_consent (email, consent_type);
+
 create index if not exists idx_crm_communication_consent_email
   on public.crm_communication_consent (email, consent_type, recorded_at desc);
 
