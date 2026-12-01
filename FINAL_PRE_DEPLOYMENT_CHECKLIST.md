@@ -1,129 +1,88 @@
 # SriiiConsulting Final Pre-Deployment Checklist
 
-## Confirmed working configurations
+Updated after the Turnstile integration and production-build endpoint probes. No deployment, DNS change, database migration, or further email send was performed.
 
-### Application
+## Verified
 
-- Next.js production build passes.
-- TypeScript passes.
-- ESLint passes.
-- Automated tests pass: 11 tests.
-- Main routes and protected CRM routes compile and build.
-- No obsolete `G-00RB9ZSJYB` reference remains in active application source.
-- Production GA4 measurement ID in active source: `G-P1DNDGG9YP`.
-- Vercel Analytics is mounted.
-- Vercel Speed Insights is mounted.
-- Constant Contact tracking is consent-gated.
+### Application and source
 
-### Supabase
+- Final `npm run lint`, `npm run typecheck`, `npm test` (11/11), and `npm run build` all passed.
+- The production build includes contact, booking, newsletter, and assessment API routes.
+- The four routes return HTTP 403 when POSTed without a Turnstile token against the production build. This confirms fail-closed missing-token behavior; it does not verify acceptance of a real Cloudflare token.
+- Contact, booking, and newsletter routes use the existing public rate limiter. The assessment endpoint does not currently have a separate application rate limit.
+- Contact, booking, and newsletter forms render Turnstile widgets. Accelerator enrollment uses the assessment endpoint with the `accelerator` action. Its honeypot is now passed to the endpoint.
+- Assessment results remain client-side. The optional anonymous completion event now obtains a fresh challenge at submission time, records analytics only after a successful response, and obtains a fresh challenge on retry.
+- Contact, booking, newsletter, and accelerator forms discard the single-use token and remount a fresh challenge after each attempt, so retries do not reuse spent tokens.
+- Turnstile validation checks Siteverify success, the expected action, and a configured hostname. The check fails closed if server configuration is missing.
+- `.env` is ignored by Git (`.gitignore` rule verified); no secret/config files are staged. Do not copy secret values into reports or source control.
+- The configured Git remote is the SriiiConsulting repository and the current branch is `main`. Working-tree changes are unstaged.
 
-- Supabase URL and service-role configuration are present locally.
-- Existing core CRM tables are reachable.
-- All new automation tables are reachable:
-  - `automation_email_deliveries`
-  - `automation_runs`
-  - `crm_cleaning_actions`
-  - `crm_ai_recommendations`
-  - `crm_approval_queue`
-  - `crm_communication_consent`
-  - `crm_contact_merges`
-- Anonymous REST reads returned 401 for all new automation tables.
-- No synthetic CRM contacts remain.
+### Analytics and performance source
 
-### AI
-
-- Groq credentials and model `openai/gpt-oss-20b` are configured.
-- Live synthetic model test returned HTTP 200.
-- Deterministic fallback is implemented.
-- Lead classification, no-write synthetic output and CRM workflow code are present.
+- The application source uses GA4 measurement ID `G-P1DNDGG9YP`; the obsolete `G-00RB9ZSJYB` is absent from active `src` code.
+- The application has one consent/tracking component in the root layout. GA4 production receipt, consent behavior in a real browser, and duplicate-event behavior remain unverified against the deployed site.
+- Vercel Analytics and Speed Insights are mounted in the root layout; production collection is not verified until deployment.
 
 ### SMTP
 
-- SMTP authentication verification passed.
-- SMTP TLS mode is correct for the configured port:
-  - Port 465 uses implicit TLS.
-  - Port 587 uses STARTTLS-compatible settings.
-- Sender implementation uses `noreply@sriiiconsulting.org`.
-- Reply-To is configured through `CRM_MAIL_REPLY_TO`.
-- Internal notification mailbox is configured through `CRM_SUPPORT_EMAIL`/`LEADS_ADMIN_EMAIL`.
-- No email was sent during verification.
+- Local SMTP settings, sender (`noreply@sriiiconsulting.org`), monitored Reply-To, and internal notification recipient are configured. Values are intentionally omitted.
+- SMTP authentication/TLS verification passed.
+- With prior explicit approval, one verification email was sent to the approved safe recipient; the SMTP provider accepted it and returned a message ID. Inbox receipt was not independently confirmed.
+- No additional email was sent during this task. End-to-end customer templates, retries, idempotency, and failure-audit behavior have not been verified.
 
-## Environment classification
+### Supabase migration evidence
 
-| Configuration | Status | Action |
+- The migration file defines seven automation/CRM tables: `automation_email_deliveries`, `automation_runs`, `crm_cleaning_actions`, `crm_ai_recommendations`, `crm_approval_queue`, `crm_communication_consent`, and `crm_contact_merges`.
+- It defines status/field checks, indexes, enables RLS on all seven tables, and creates/recreates the `touch_updated_at()` function and one delivery update trigger.
+- It defines no foreign keys, explicit RLS policies, or grants. Service-role access is expected to be server-side; do not expose that credential to a browser.
+- The reachable Supabase project has the seven tables, and anonymous REST requests previously returned 401. That response alone does not prove database-level RLS behavior.
+- The exact migration-history entry and whether the added unique consent index exists in the deployed schema were not verified. No migration was applied by this assistant.
+
+## Local environment and integration status
+
+Status reflects local variable presence and prior safe checks only; it is not evidence that Vercel production variables are configured.
+
+| Integration/configuration | Local status | Production/launch status |
 |---|---|---|
-| Supabase | Configured and core tables verified | Add production Vercel variables |
-| Groq | Configured and live synthetic test passed | Add production Vercel variables |
-| SMTP | Configured and authentication passed | Safe-recipient delivery test and production variables |
-| CRM authentication | Configured locally | Add production variables and rotate if needed |
-| GA4 | Production stream verified; browser source corrected | Deploy and verify live receipt |
-| CoachAccountable | Configured, unverified externally | External booking test |
-| Constant Contact | Tracking configured; API not connected | Confirm API requirements |
-| Stripe | Configured but unverified | Synthetic Stripe test |
-| Thinkific | Not connected | Not required for current launch unless selected |
-| Turnstile | Missing | Add before public bot protection launch if required |
-| Vercel Analytics | Implemented | Production deployment |
-| Vercel Speed Insights | Implemented | Production deployment |
+| Supabase | URL and service-role variables present; core and automation tables previously reachable | Vercel variables and exact migration history unverified |
+| Groq | Key present; prior synthetic model call returned HTTP 200 | Vercel configuration and production execution unverified |
+| SMTP | Variables present; authentication/TLS passed; one approved message accepted by provider | Vercel configuration and full email workflows unverified |
+| CRM authentication | Local credentials present | Production credentials and login flow unverified |
+| GA4 | Correct measurement ID in source | Live deployment/receipt unverified |
+| Cloudflare Turnstile | Site key, secret, and hostname allowlist present locally; missing-token rejection tested | Real valid-token/hostname check and Vercel variables unverified |
+| CoachAccountable | API variables present locally | External booking/API operation unverified |
+| Stripe | Local configuration present | Checkout/webhook operation unverified |
+| Constant Contact | API key and list ID missing | Deferred by user for initial launch |
+| Thinkific | API key missing/not connected | Not required unless the launch depends on Thinkific |
+| Vercel Analytics / Speed Insights | Source integration present | Production collection awaits deployment |
 
-## Migration approval recommendation
+The Vercel CLI is not installed in this workspace, so Vercel authentication, project linkage, and production environment variables could not be checked through the CLI.
 
-The migration appears to have already been applied to the reachable Supabase environment because all intended tables are readable with service-role credentials.
+## Turnstile production setup — required
 
-Before further changes:
+- The local `TURNSTILE_HOSTNAMES` currently permits `localhost`, `127.0.0.1`, `sriiiconsulting.org`, and `www.sriiiconsulting.org`. Do not copy this development allowlist to production.
+- Production hostname policy selected: apex only (`sriiiconsulting.org`). Set production `TURNSTILE_HOSTNAMES` to this hostname, and verify the existing Cloudflare widget allows it. Do not include `www` while it returns HTTP 403.
+- Verify in the Cloudflare dashboard that the existing widget allows each chosen production hostname and matches the configured site key.
+- A Turnstile secret was shared in chat during setup. Treat it as exposed: rotate it in Cloudflare, then put the replacement only in secure local/Vercel environment settings. Do not send the replacement in chat or commit it.
+- Test one valid challenge for each action (`contact`, `booking`, `newsletter`, `assessment`, and `accelerator`) on the actual deployed hostname before claiming production protection works.
+- The widget was not browser-automated in this verification. Real challenge rendering, valid-token acceptance, and the Cloudflare hostname configuration remain unverified.
 
-- Approve a database-state confirmation and migration plan.
-- Confirm that no duplicate copy of the migration should be reapplied.
-- Confirm RLS/no-public-policy behavior is the intended permission model.
-- Confirm the existing `touch_updated_at()` function compatibility.
-- If the migration file is modified, add the consent unique index already present in the file before applying.
-- No migration should be applied automatically.
+## Migration recommendation
 
-## Email test requirements
+Do not reapply `20261201_automation_automation_center.sql` based only on the table-presence probe. First compare the migration history and deployed schema read-only, especially the consent unique index and existing `touch_updated_at()` definition. Check for duplicate `(email, consent_type)` values before creating the unique index. Confirm service-role-only access is intentional because the migration adds no policies or grants. The trigger replacement is not data-destructive, but it can replace behavior of a shared function; review current function usage before applying. No rollback/drop script should be run without a reviewed backup and explicit approval.
 
-Before launch, require:
+## Remaining launch blockers and required actions
 
-- One explicitly approved safe test recipient.
-- Confirmation that `noreply@sriiiconsulting.org` is accepted by the SMTP provider.
-- Confirmation of the monitored Reply-To mailbox.
-- Confirmation of the internal team notification mailbox.
-- Customer HTML/plainttext template rendering check.
-- First-name personalization check.
-- Internal notification content check.
-- Idempotent duplicate-send check.
-- Failure audit and retry check.
+1. Rotate the exposed Turnstile secret and configure the replacement securely in Vercel.
+2. Verify Cloudflare widget hostname allowlist is configured for the selected apex-only production policy. Run valid-token tests after deployment.
+3. Configure and verify the required production environment variables in the Vercel project. Do not use the development hostnames in production.
+4. Perform a read-only comparison of Supabase migration history and schema; request explicit approval before applying any migration changes.
+5. Deploy only after the above configuration is approved, then verify canonical/www routing, GA4 receipt/consent/events, Vercel telemetry, forms, and booking behavior on production.
 
-No email should be sent until the recipient approves.
+Constant Contact sync is deferred for initial launch; configure its API key and list ID later if the integration is enabled.
 
-## Deployment requirements
+## Approval boundaries
 
-- Correct SriiiConsulting remote: `git@github-sriii:sriiiconsultingnoreply-ui/sriiiconsulting-website.git`.
-- Current branch: `main`.
-- No secrets or credential JSON are staged.
-- Synthetic customer records are not present in the worktree.
-- Production build, lint, tests and typecheck pass.
-- Configure production environment variables in Vercel.
-- Deploy only after migration and SMTP approval.
-- Verify `/sitemap.xml`, `/robots.txt` and canonical domain.
-- Verify `G-P1DNDGG9YP` in browser network traffic after deployment.
-- Verify `G-00RB9ZSJYB` is absent from active production code and deploy output.
-
-## Remaining launch blockers
-
-1. Safe SMTP test recipient approval.
-2. Confirm monitored team mailbox and Reply-To values.
-3. Migration approval/state confirmation.
-4. Production Vercel variable setup.
-5. Deployment approval.
-6. Live canonical/www host behavior verification.
-7. Real GA4 page and conversion event verification after deployment.
-8. GA4 key-event manual approval.
-9. CoachAccountable, Stripe, Constant Contact API and Thinkific launch decisions.
-
-## Information genuinely needed
-
-1. Approved safe test recipient email address.
-2. Confirmed monitored team/Reply-To mailbox values if the existing values are not correct.
-3. Approval to confirm/skip migration application.
-4. Approval to deploy.
-5. Decision whether Turnstile is required at launch.
-6. Decision whether CoachAccountable direct booking, Stripe, Thinkific and Constant Contact API are required for the first launch.
+- No deployment, DNS change, Supabase migration, or additional email send was performed.
+- The prior SMTP verification email was sent only under the earlier explicit safe-recipient approval.
+- Do not treat source-code configuration or a successful build as evidence of production operation.

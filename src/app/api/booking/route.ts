@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { processSubmission } from "@/lib/workflow-engine";
 import { checkPublicRateLimit } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export const runtime = "nodejs";
 
@@ -31,6 +32,10 @@ export async function POST(request: Request) {
 
   if (clean(body.website, 200)) {
     return NextResponse.json({ ok: true, bookingId: randomUUID() }, { status: 202 });
+  }
+  const turnstile = await verifyTurnstile(request, body.cfTurnstileResponse, "booking");
+  if (!turnstile.ok) {
+    return NextResponse.json({ error: "Please complete the security check and try again." }, { status: 403 });
   }
 
   const fullName = clean(body.fullName, 120);

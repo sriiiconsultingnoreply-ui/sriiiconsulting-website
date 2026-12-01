@@ -3,10 +3,13 @@
 import { CheckCircle2, LoaderCircle, Send } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { trackGaEvent } from "@/lib/analytics";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 
 export function AcceleratorEnrollmentForm() {
   const [state, setState] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [error, setError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [challengeVersion, setChallengeVersion] = useState(0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,6 +29,8 @@ export function AcceleratorEnrollmentForm() {
           stage: values.stage,
           applicationType: "accelerator",
           consent: values.consent === "on",
+          website: values.website,
+          cfTurnstileResponse: turnstileToken,
           message: JSON.stringify({ ...values, applicationType: "accelerator" }),
         }),
       });
@@ -39,6 +44,9 @@ export function AcceleratorEnrollmentForm() {
     } catch (caught) {
       setState("error");
       setError(caught instanceof Error ? caught.message : "Unable to submit your application.");
+    } finally {
+      setTurnstileToken("");
+      setChallengeVersion((version) => version + 1);
     }
   }
 
@@ -59,8 +67,9 @@ export function AcceleratorEnrollmentForm() {
       <label>What would you like to accomplish in the accelerator?<textarea name="goals" rows={5} required maxLength={3000} /></label>
       <label className="consent-row"><input name="consent" type="checkbox" required /> I agree to be contacted about this application.</label>
       <input className="honeypot" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <TurnstileWidget key={challengeVersion} action="accelerator" onToken={setTurnstileToken} />
       {state === "error" && <p className="form-error" role="alert">{error}</p>}
-      <button className="button form-submit" type="submit" disabled={state === "sending"}>{state === "sending" ? <><LoaderCircle className="spin" size={17} /> Submitting...</> : <>Submit Application <Send size={16} /></>}</button>
+      <button className="button form-submit" type="submit" disabled={state === "sending" || !turnstileToken}>{state === "sending" ? <><LoaderCircle className="spin" size={17} /> Submitting...</> : <>Submit Application <Send size={16} /></>}</button>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { processSubmission } from "@/lib/workflow-engine";
 import { checkPublicRateLimit } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export const runtime = "nodejs";
 
@@ -11,6 +12,7 @@ type ContactBody = {
   interest?: unknown;
   message?: unknown;
   website?: unknown;
+  cfTurnstileResponse?: unknown;
 };
 
 function cleanText(value: unknown, maxLength: number): string {
@@ -30,6 +32,10 @@ export async function POST(request: Request) {
   }
   if (typeof body.website === "string" && body.website.trim()) {
     return NextResponse.json({ ok: true }, { status: 202 });
+  }
+  const turnstile = await verifyTurnstile(request, body.cfTurnstileResponse, "contact");
+  if (!turnstile.ok) {
+    return NextResponse.json({ error: "Please complete the security check and try again." }, { status: 403 });
   }
 
   const firstName = cleanText(body.firstName, 80);

@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Check, RotateCcw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { trackGaEvent } from "@/lib/analytics";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 
 const questions = [
   { prompt: "How clearly can you describe the problem your business solves?", answers: ["I'm still figuring out the problem.", "I have a good sense, but it needs focus.", "I know exactly who I help and how."] },
@@ -29,25 +30,47 @@ export function ReadinessAssessment() {
   const [step, setStep] = useState(-1);
   const [answers, setAnswers] = useState<number[]>(Array(questions.length).fill(-1));
   const [complete, setComplete] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [challengeVersion, setChallengeVersion] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   function restart() {
     setStep(-1);
     setAnswers(Array(questions.length).fill(-1));
     setComplete(false);
+    setTurnstileToken("");
+    setIsSubmitted(false);
+    setSubmitError("");
   }
 
-  useEffect(() => {
-    if (!complete) return;
+  async function submitResult() {
+    if (!turnstileToken || isSubmitting || isSubmitted) return;
+    setIsSubmitting(true);
+    setSubmitError("");
     const score = answers.reduce((total, answer) => total + answerScores[answer], 0);
-    trackGaEvent("assessment_completed", { score });
-    trackGaEvent("assessment_complete", { score });
-    void fetch("/api/assessment", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ completed: true, score }),
-      keepalive: true,
-    }).catch(() => undefined);
-  }, [complete, answers]);
+    try {
+      const response = await fetch("/api/assessment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ completed: true, score, cfTurnstileResponse: turnstileToken }),
+      });
+      if (!response.ok) {
+        const result = await response.json() as { error?: string };
+        throw new Error(result.error || "We couldn't record your anonymous completion.");
+      }
+      trackGaEvent("assessment_completed", { score });
+      trackGaEvent("assessment_complete", { score });
+      setIsSubmitted(true);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "We couldn't record your anonymous completion.");
+      setTurnstileToken("");
+      setChallengeVersion((version) => version + 1);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   if (complete) {
     const score = answers.reduce((total, answer) => total + answerScores[answer], 0);
@@ -57,6 +80,15 @@ export function ReadinessAssessment() {
       <span className="eyebrow">YOUR READINESS SNAPSHOT</span>
       <h2>{result.title}</h2><p>{result.text}</p>
       <div className="result-focus"><strong>Your next focus</strong><span>{result.focus}</span></div>
+      {!isSubmitted && <div className="assessment-submit">
+        <p>Your answers stay in your browser. You can optionally share an anonymous completion event to help us understand assessment usage.</p>
+        <TurnstileWidget key={challengeVersion} action="assessment" onToken={setTurnstileToken} />
+        {submitError && <p className="form-error" role="alert">{submitError}</p>}
+        <button className="button" type="button" disabled={!turnstileToken || isSubmitting} onClick={submitResult}>
+          {isSubmitting ? "Submitting..." : "Share Anonymous Completion"}
+        </button>
+      </div>}
+      {isSubmitted && <p className="newsletter-status" role="status">Anonymous completion recorded. Your answers were not saved.</p>}
       <div className="button-row"><a href="/contact" className="button">Talk it through <ArrowRight size={16} /></a><button type="button" className="button button-outline" onClick={restart}><RotateCcw size={15} /> Retake assessment</button></div>
       <p className="result-note">Your answers are not stored. This snapshot is a starting point, not a measure of your potential.</p>
     </div>;

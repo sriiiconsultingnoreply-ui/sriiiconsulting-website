@@ -595,6 +595,7 @@ p { color: var(--muted); }
 .accelerator-application-trust span { display: inline-flex; align-items: center; gap: 7px; color: #656b76; font-size: 12px; }
 .consent-row { display: flex !important; align-items: center; gap: 8px !important; }
 .consent-row input { width: 16px !important; min-height: 16px !important; }
+.turnstile-widget { min-height: 65px; display: flex; align-items: center; }
 @media (max-width: 760px) { .brand-slogan { display: none; } }
 
 .analytics-consent {

@@ -3,6 +3,7 @@
 import { CheckCircle2, LoaderCircle, Send } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { trackGaEvent } from "@/lib/analytics";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 
 type FormState = "idle" | "sending" | "success" | "error";
 
@@ -17,6 +18,8 @@ export function BookingForm() {
   const [state, setState] = useState<FormState>("idle");
   const [error, setError] = useState("");
   const [bookingId, setBookingId] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [challengeVersion, setChallengeVersion] = useState(0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -24,6 +27,7 @@ export function BookingForm() {
     setError("");
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form).entries());
+    values.cfTurnstileResponse = turnstileToken;
     try {
       const response = await fetch("/api/booking", {
         method: "POST",
@@ -40,6 +44,9 @@ export function BookingForm() {
     } catch (caught) {
       setState("error");
       setError(caught instanceof Error ? caught.message : "Something went wrong.");
+    } finally {
+      setTurnstileToken("");
+      setChallengeVersion((version) => version + 1);
     }
   }
 
@@ -79,8 +86,10 @@ export function BookingForm() {
       <label>Preferred time <span className="optional">(optional)</span><input name="preferredTime" type="time" /></label>
       <label>Anything else we should know?<textarea name="notes" rows={5} maxLength={3000} placeholder="Goals, questions or context..." /></label>
       <input className="honeypot" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <input type="hidden" name="cfTurnstileResponse" value={turnstileToken} />
+      <TurnstileWidget key={challengeVersion} action="booking" onToken={setTurnstileToken} />
       {state === "error" && <p className="form-error" role="alert">{error}</p>}
-      <button className="button form-submit" type="submit" disabled={state === "sending"}>
+      <button className="button form-submit" type="submit" disabled={state === "sending" || !turnstileToken}>
         {state === "sending" ? <><LoaderCircle className="spin" size={17} /> Submitting...</> : <>Submit Booking Request <Send size={16} /></>}
       </button>
     </form>

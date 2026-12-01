@@ -3,12 +3,15 @@
 import { CheckCircle2, LoaderCircle, Send } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { trackGaEvent } from "@/lib/analytics";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 
 type FormState = "idle" | "sending" | "success" | "error";
 
 export function ContactForm() {
   const [state, setState] = useState<FormState>("idle");
   const [error, setError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [challengeVersion, setChallengeVersion] = useState(0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -18,6 +21,7 @@ export function ContactForm() {
     const form = event.currentTarget;
     const formData = new FormData(form);
     const values = Object.fromEntries(formData.entries());
+    values.cfTurnstileResponse = turnstileToken;
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -34,6 +38,9 @@ export function ContactForm() {
     } catch (caught) {
       setState("error");
       setError(caught instanceof Error ? caught.message : "Something went wrong. Please try again.");
+    } finally {
+      setTurnstileToken("");
+      setChallengeVersion((version) => version + 1);
     }
   }
 
@@ -53,8 +60,10 @@ export function ContactForm() {
       </div></fieldset>
       <label>Message<textarea name="message" rows={5} placeholder="Tell us a bit about your business or goals..." required maxLength={3000} /></label>
       <input className="honeypot" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <input type="hidden" name="cfTurnstileResponse" value={turnstileToken} />
+      <TurnstileWidget key={challengeVersion} action="contact" onToken={setTurnstileToken} />
       {state === "error" && <p className="form-error" role="alert">{error}</p>}
-      <button className="button form-submit" type="submit" disabled={state === "sending"}>{state === "sending" ? <><LoaderCircle className="spin" size={17} /> Sending...</> : <>Send Message <Send size={16} /></>}</button>
+      <button className="button form-submit" type="submit" disabled={state === "sending" || !turnstileToken}>{state === "sending" ? <><LoaderCircle className="spin" size={17} /> Sending...</> : <>Send Message <Send size={16} /></>}</button>
       <p className="form-privacy">Your details are only used to respond to your inquiry.</p>
     </form>
   );

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { processSubmission } from "@/lib/workflow-engine";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export async function POST(request: Request) {
-  let body: { email?: unknown; name?: unknown; score?: unknown; completed?: unknown; website?: unknown; applicationType?: unknown; message?: unknown; stage?: unknown; consent?: unknown };
+  let body: { email?: unknown; name?: unknown; score?: unknown; completed?: unknown; website?: unknown; applicationType?: unknown; message?: unknown; stage?: unknown; consent?: unknown; cfTurnstileResponse?: unknown };
   try {
     body = await request.json() as typeof body;
   } catch {
@@ -11,6 +12,11 @@ export async function POST(request: Request) {
   }
   if (typeof body.website === "string" && body.website.trim()) {
     return NextResponse.json({ ok: true }, { status: 202 });
+  }
+  const action = body.applicationType === "accelerator" ? "accelerator" : "assessment";
+  const turnstile = await verifyTurnstile(request, body.cfTurnstileResponse, action);
+  if (!turnstile.ok) {
+    return NextResponse.json({ error: "Please complete the security check and try again." }, { status: 403 });
   }
   if (body.completed !== true) {
     return NextResponse.json({ error: "Assessment is not complete." }, { status: 400 });
