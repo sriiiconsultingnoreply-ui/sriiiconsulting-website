@@ -1,0 +1,193 @@
+/* SRIII CRM — shared “OS” visuals: mesh background, glass, motion (respects prefers-reduced-motion) */
+
+.crmRoot {
+  width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  --crm-indigo: #6366f1;
+  --crm-violet: #8b5cf6;
+  --crm-fuchsia: #d946ef;
+  --crm-cyan: #06b6d4;
+  --crm-amber: #f59e0b;
+  --crm-rose: #fb7185;
+  --crm-slate: #0f172a;
+  --crm-glass: rgba(255, 255, 255, 0.72);
+  --crm-glass-strong: rgba(255, 255, 255, 0.88);
+  --crm-border-glow: rgba(99, 102, 241, 0.22);
+  --crm-shadow-soft: 0 8px 32px rgba(15, 23, 42, 0.08);
+  --crm-shadow-lift: 0 18px 48px rgba(79, 70, 229, 0.12);
+  --crm-radius-lg: 18px;
+  --crm-radius-xl: 22px;
+  --crm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* UX override: keep CRM static (no movement/jank). */
+[data-crm-app],
+[data-crm-main] {
+  scroll-behavior: auto !important;
+}
+
+[data-crm-app] *,
+[data-crm-main] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@keyframes crm-mesh-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(-2%, 1%, 0) scale(1.03);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(1.5%, -1.5%, 0) scale(1.02);
+    opacity: 1;
+  }
+}
+
+@keyframes crm-shimmer {
+  0% {
+    background-position: 200% 50%;
+  }
+  100% {
+    background-position: -200% 50%;
+  }
+}
+
+@keyframes crm-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+/* Main content canvas behind all CRM pages (shell) */
+[data-crm-main] {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-anchor: none;
+  background: linear-gradient(145deg, #f8fafc 0%, #eef2ff 42%, #fff7ed 100%);
+}
+
+[data-crm-main]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 120% 80% at 10% 0%, rgba(99, 102, 241, 0.18), transparent 55%),
+    radial-gradient(ellipse 100% 70% at 100% 15%, rgba(217, 70, 239, 0.12), transparent 50%),
+    radial-gradient(ellipse 90% 60% at 50% 100%, rgba(6, 182, 212, 0.1), transparent 45%);
+  animation: none;
+  transform: none;
+}
+
+[data-crm-main]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+}
+
+[data-crm-main] > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sidebar chrome (targets structure from CrmShell) */
+[data-crm-app] aside {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-crm-app] aside::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.98) 100%);
+  z-index: 0;
+}
+
+[data-crm-app] aside::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -20%;
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, transparent 70%);
+  animation: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-crm-app] aside > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Login (full-screen hero) */
+.crmLoginPage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  gap: 1rem;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #0f172a 0%, #1e1b4b 38%, #312e81 72%, #4c1d95 100%);
+}
+
+.crmLoginPage::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.45), transparent 45%),
+    radial-gradient(circle at 80% 20%, rgba(217, 70, 239, 0.35), transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.25), transparent 45%);
+  animation: none;
+  transform: none;
+  pointer-events: none;
+}
+
+.crmLoginPage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.crmLoginPage > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-crm-main]::before,
+  [data-crm-main]::after,
+  [data-crm-app] aside::after,
+  .crmLoginPage::before {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,335 @@
+/* Funnel — matches CRM shell: centered column on [data-crm-main] mesh */
+
+.page {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+  color: var(--text-dark, #1f2937);
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+}
+
+.kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--primary-color, #0052cc);
+  margin: 0 0 0.4rem;
+}
+
+.headline {
+  font-size: clamp(1.85rem, 4vw, 2.5rem);
+  font-weight: 900;
+  margin: 0 0 0.5rem;
+  line-height: 1.1;
+  color: var(--text-dark, #1f2937);
+}
+
+.sub {
+  margin: 0 0 1rem;
+  color: var(--text-light, #6b7280);
+  max-width: 52ch;
+  line-height: 1.55;
+}
+
+.dashLink {
+  display: inline-block;
+  margin: 0 0 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4338ca;
+  text-decoration: none;
+}
+
+.dashLink:hover {
+  text-decoration: underline;
+}
+
+.filterCard {
+  background: #ffffff;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 8px 24px rgba(15, 35, 95, 0.06);
+}
+
+.filterForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+
+.field label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-light, #6b7280);
+  margin-bottom: 0.25rem;
+}
+
+.field input {
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+  background: #ffffff;
+  color: var(--text-dark, #1f2937);
+}
+
+.btnPrimary {
+  border: none;
+  border-radius: 10px;
+  padding: 0.55rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--primary-color, #0052cc), var(--secondary-color, #00a3e0));
+  box-shadow: 0 8px 20px rgba(0, 82, 204, 0.22);
+}
+
+.btnGhost {
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 10px;
+  padding: 0.55rem 0.95rem;
+  font-weight: 600;
+  color: var(--text-dark, #1f2937);
+  background: #ffffff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btnExport {
+  margin-left: auto;
+  border: 1px solid var(--primary-color, #0052cc);
+  border-radius: 10px;
+  padding: 0.55rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--primary-color, #0052cc);
+  background: #ffffff;
+  text-decoration: none;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.stat {
+  border-radius: 14px;
+  padding: 1.05rem 1.15rem;
+  border: 1px solid var(--border-color, #e2e8f0);
+  background: #ffffff;
+}
+
+.stat:nth-child(1) {
+  box-shadow: inset 0 0 0 1px rgba(0, 82, 204, 0.18);
+}
+.stat:nth-child(2) {
+  box-shadow: inset 0 0 0 1px rgba(0, 163, 224, 0.2);
+}
+.stat:nth-child(3) {
+  box-shadow: inset 0 0 0 1px rgba(76, 130, 255, 0.2);
+}
+.stat:nth-child(4) {
+  box-shadow: inset 0 0 0 1px rgba(244, 185, 66, 0.25);
+}
+
+.statLabel {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-light, #6b7280);
+  margin-bottom: 0.35rem;
+}
+
+.statValue {
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: var(--text-dark, #1f2937);
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 14px;
+  padding: 1.1rem;
+}
+
+.cardTitle {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 0 0 0.85rem;
+  color: var(--text-dark, #1f2937);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.rowLeft {
+  color: var(--text-medium, #4a4a4a);
+}
+
+.rowLeftMono {
+  color: var(--text-medium, #4a4a4a);
+  font-family: ui-monospace, monospace;
+  font-size: 0.82rem;
+}
+
+.rowRight {
+  font-weight: 800;
+  color: var(--primary-color, #0052cc);
+}
+
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.pipe {
+  flex: 1 1 100px;
+  min-width: 90px;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pipe:nth-child(1) {
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+}
+.pipe:nth-child(2) {
+  background: linear-gradient(135deg, #dbeafe, #93c5fd);
+}
+.pipe:nth-child(3) {
+  background: linear-gradient(135deg, #cffafe, #a5f3fc);
+}
+.pipe:nth-child(4) {
+  background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+}
+.pipe:nth-child(5) {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+}
+.pipe:nth-child(6) {
+  background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+}
+.pipe:nth-child(7) {
+  background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+}
+
+.pipeCount {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 900;
+  margin-top: 0.2rem;
+}
+
+.trend {
+  background: #ffffff;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 14px;
+  padding: 1.1rem;
+  margin-bottom: 1.25rem;
+}
+
+.trendTitle {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 0 0 0.75rem;
+}
+
+.trendBars {
+  display: grid;
+  gap: 6px;
+  align-items: end;
+}
+
+.trendDay {
+  text-align: center;
+}
+
+.bar {
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(180deg, var(--secondary-color, #00a3e0), var(--primary-color, #0052cc));
+  min-height: 8px;
+  opacity: 0.95;
+}
+
+.trendLabel {
+  font-size: 10px;
+  color: var(--text-light, #6b7280);
+  margin-top: 4px;
+}
+
+.recent {
+  background: #ffffff;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 14px;
+  padding: 1.1rem;
+}
+
+.recentTitle {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 0 0 0.75rem;
+}
+
+.eventRow {
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.eventName {
+  font-weight: 700;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  color: var(--text-dark, #1f2937);
+}
+
+.eventMeta {
+  font-size: 12px;
+  color: var(--text-light, #6b7280);
+}
+
+.eventTime {
+  font-size: 12px;
+  color: var(--text-light, #6b7280);
+  white-space: nowrap;
+}
+
+.empty {
+  color: var(--text-light, #6b7280);
+  font-size: 0.95rem;
+}

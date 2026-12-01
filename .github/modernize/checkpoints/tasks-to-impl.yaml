@@ -1,0 +1,24 @@
+batch: stage-b
+status: implemented
+traceability:
+  brand-restoration:
+    - logo.png
+    - logo.png.webp
+    - herophoto.png
+    - reed.JPG
+    - sam.jpg
+    - sams.jpg
+    - woman.png
+    - sayonna.png
+    - zina.png
+  cta-engine:
+    - src/config/ctas.ts
+    - src/components/site-header.tsx
+    - src/components/site-footer.tsx
+  resource-registry:
+    - src/data/resources.ts
+    - src/components/resource-library.tsx
+    - public/assets/docs
+  download-tracking:
+    - src/app/api/events/route.ts
+    - supabase/migrations/20261201_event_tracking.sql
