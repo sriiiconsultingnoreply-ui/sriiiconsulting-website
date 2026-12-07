@@ -1,86 +1,101 @@
 import { NextResponse } from "next/server";
+import { getReadinessCategory, validateReadinessAnswers } from "@/lib/readiness-assessment";
 import { processSubmission } from "@/lib/workflow-engine";
+import { checkPublicRateLimit } from "@/lib/rate-limit";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { verifyTurnstile } from "@/lib/turnstile";
 
+export const runtime = "nodejs";
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function getClientKey(request: Request) {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || request.headers.get("cf-connecting-ip") || "unknown";
+}
+
 export async function POST(request: Request) {
-  let body: {
-    email?: unknown;
-    name?: unknown;
-    score?: unknown;
-    answers?: unknown;
-    category?: unknown;
-    completed?: unknown;
-    website?: unknown;
-    applicationType?: unknown;
-    message?: unknown;
-    stage?: unknown;
-    consent?: unknown;
-    cfTurnstileResponse?: unknown;
-  };
+  let body: Record<string, unknown>;
   try {
-    body = await request.json() as typeof body;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "Invalid assessment submission." }, { status: 400 });
+    }
+    body = parsed as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "Invalid assessment submission." }, { status: 400 });
   }
+
   if (typeof body.website === "string" && body.website.trim()) {
     return NextResponse.json({ ok: true }, { status: 202 });
   }
-  const action = body.applicationType === "accelerator" ? "accelerator" : "assessment";
-  const turnstile = await verifyTurnstile(request, body.cfTurnstileResponse, action);
-  if (!turnstile.ok) {
-    return NextResponse.json({ error: "Please complete the security check and try again." }, { status: 403 });
+  if (!checkPublicRateLimit(`assessment:${getClientKey(request)}`, 8, 60 * 60 * 1000).allowed) {
+    return NextResponse.json({ error: "Too many assessment submissions. Please try again later." }, { status: 429 });
   }
   if (body.completed !== true) {
     return NextResponse.json({ error: "Assessment is not complete." }, { status: 400 });
   }
-  const score = Number(body.score);
-  if (!Number.isFinite(score) || score < 11 || score > 110) {
-    return NextResponse.json({ error: "Invalid assessment score." }, { status: 400 });
+  if (body.consent !== true) {
+    return NextResponse.json({ error: "Consent is required to save your result for follow-up." }, { status: 400 });
   }
+
+  const name = typeof body.name === "string" ? body.name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const name = typeof body.name === "string" ? body.name.trim().slice(0, 160) : "";
-  const page = "/assessment";
-  if (!email) {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("funnel_events").insert({
-        event_name: "assessment_completed",
-        page,
-        session_id: "",
-        payload: { score, completed: true, identity_established: false },
-      });
-    }
-    return NextResponse.json({ ok: true }, { status: 202 });
+  if (!name || name.length > 160) {
+    return NextResponse.json({ error: "Enter your name (up to 160 characters)." }, { status: 400 });
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!emailPattern.test(email) || email.length > 254) {
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   }
-  const result = await processSubmission({
-    submissionType: body.applicationType === "accelerator" ? "accelerator_application" : "assessment",
-    name,
-    email,
-    page,
-    source: body.applicationType === "accelerator" ? "website_accelerator" : "website_assessment",
-    stage: typeof body.stage === "string" ? body.stage : undefined,
-    message: typeof body.message === "string" ? body.message : undefined,
-    payload: {
-      score,
-      completed: true,
-      identityEstablished: true,
-      applicationType: typeof body.applicationType === "string" ? body.applicationType : "assessment",
-      consent: body.consent === true,
-      category: typeof body.category === "string" ? body.category : undefined,
-      answers: body.answers && typeof body.answers === "object" ? body.answers : undefined,
-    },
-  });
 
+  const answersResult = validateReadinessAnswers(body.answers);
+  if ("error" in answersResult) {
+    return NextResponse.json({ error: answersResult.error }, { status: 400 });
+  }
+  const { answers, score } = answersResult;
+  const category = getReadinessCategory(score);
+
+  const turnstile = await verifyTurnstile(request, body.cfTurnstileResponse, "assessment");
+  if (!turnstile.ok) {
+    return NextResponse.json({ error: "Please complete the security check and try again." }, { status: 403 });
+  }
+
+  if (!getSupabaseAdmin()) {
+    return NextResponse.json({ error: "Assessment saving is temporarily unavailable. Please try again later." }, { status: 503 });
+  }
+
+  let result: Awaited<ReturnType<typeof processSubmission>>;
+  try {
+    result = await processSubmission({
+      submissionType: "assessment",
+      name,
+      email,
+      page: "/assessment",
+      source: "website_assessment",
+      interest: "Smarter Hustle Readiness Check",
+      message: `Readiness result: ${category.title} (${score}/110).`,
+      payload: {
+        score,
+        completed: true,
+        identityEstablished: true,
+        consent: true,
+        category: category.title,
+        answers,
+      },
+    });
+  } catch (error) {
+    console.error("Unable to save readiness assessment:", error instanceof Error ? error.message : "Unknown server error");
+    return NextResponse.json({ error: "We couldn't save your readiness result. Please try again shortly." }, { status: 502 });
+  }
+
+  let sheetSync: "synced" | "failed" | "not_configured" = "not_configured";
   const sheetWebhook = process.env.ASSESSMENT_SHEET_WEBHOOK_URL;
   if (sheetWebhook) {
     try {
-      await fetch(sheetWebhook, {
+      const sheetResponse = await fetch(sheetWebhook, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(10_000),
         body: JSON.stringify({
           timestamp: new Date().toISOString(),
           source: "SriiiConsulting Website",
@@ -88,14 +103,22 @@ export async function POST(request: Request) {
           name,
           email,
           score,
-          category: typeof body.category === "string" ? body.category : undefined,
-          answers: body.answers && typeof body.answers === "object" ? body.answers : undefined,
-          consent: body.consent === true,
+          category: category.title,
+          answers,
+          consent: true,
         }),
       });
-    } catch {
-      // CRM submission remains authoritative; an optional sheet export must not change the visitor result.
+      if (sheetResponse.ok) {
+        sheetSync = "synced";
+      } else {
+        sheetSync = "failed";
+        console.error("Assessment spreadsheet returned a non-success status:", sheetResponse.status);
+      }
+    } catch (error) {
+      sheetSync = "failed";
+      console.error("Assessment spreadsheet sync failed:", error instanceof Error ? error.message : "Unknown server error");
     }
   }
-  return NextResponse.json({ ok: true, leadId: result.leadId }, { status: 201 });
+
+  return NextResponse.json({ ok: true, leadId: result.leadId, score, category: category.title, sheetSync }, { status: 201 });
 }

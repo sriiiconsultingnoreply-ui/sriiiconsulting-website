@@ -5,7 +5,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export type SubmissionInput = {
   id?: string;
-  submissionType: "contact" | "booking_request" | "newsletter" | "assessment" | "accelerator_application";
+  submissionType: "contact" | "booking_request" | "newsletter" | "assessment" | "accelerator_application" | "sbap_plan";
   name: string;
   email: string;
   phone?: string;
@@ -44,7 +44,7 @@ export async function processSubmission(input: SubmissionInput) {
   let automationRunId = "";
   const email = input.email.trim().toLowerCase();
 
-  if (supabase && email) {
+  if (supabase && email && input.submissionType !== "sbap_plan" && !input.id) {
     const recent = await supabase
       .from("lead_submissions")
       .select("id")
@@ -179,23 +179,25 @@ export async function processSubmission(input: SubmissionInput) {
   }
 
   if (intelligence.spamProbability < 0.75 && email) {
-    const clientTemplate = brandedTemplate({
-      firstName: intelligence.firstName,
-      heading: "Thank you for reaching out.",
-      body: input.submissionType === "booking_request"
-        ? "We received your booking request. SriiiConsulting will review it and follow up with the appropriate next steps. This message does not confirm an appointment."
-        : "We received your submission and a member of the SriiiConsulting team will respond within one business day.",
-      ctaLabel: "Visit SriiiConsulting",
-      ctaUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://sriiiconsulting.org",
-    });
-    await sendTransactionalEmail({
-      to: email,
-      subject: input.submissionType === "booking_request" ? "We received your booking request" : "Thank you for contacting SriiiConsulting",
-      template: clientTemplate,
-      idempotencyKey: `client-${leadId}-${input.submissionType}`,
-      type: `client_${input.submissionType}`,
-      contactEmail: email,
-    });
+    if (input.submissionType !== "sbap_plan") {
+      const clientTemplate = brandedTemplate({
+        firstName: intelligence.firstName,
+        heading: "Thank you for reaching out.",
+        body: input.submissionType === "booking_request"
+          ? "We received your booking request. SriiiConsulting will review it and follow up with the appropriate next steps. This message does not confirm an appointment."
+          : "We received your submission and a member of the SriiiConsulting team will respond within one business day.",
+        ctaLabel: "Visit SriiiConsulting",
+        ctaUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://sriiiconsulting.org",
+      });
+      await sendTransactionalEmail({
+        to: email,
+        subject: input.submissionType === "booking_request" ? "We received your booking request" : "Thank you for contacting SriiiConsulting",
+        template: clientTemplate,
+        idempotencyKey: `client-${leadId}-${input.submissionType}`,
+        type: `client_${input.submissionType}`,
+        contactEmail: email,
+      });
+    }
 
     const teamAddress = process.env.LEADS_ADMIN_EMAIL || process.env.CRM_SUPPORT_EMAIL;
     if (teamAddress) {

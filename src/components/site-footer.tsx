@@ -7,6 +7,7 @@ import { getCta, trackCtaLink } from "@/config/ctas";
 import { FormEvent, useState } from "react";
 import { trackGaEvent } from "@/lib/analytics";
 import { TurnstileWidget } from "@/components/turnstile-widget";
+import { PrivacySettingsButton } from "@/components/privacy-settings-button";
 
 export function SiteFooter() {
   const bookingCta = getCta("book_free_discovery_call");
@@ -91,7 +92,11 @@ export function SiteFooter() {
       </div>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} SriiiConsulting. All rights reserved.</span>
-        <span>Thoughtful strategy. Sustainable growth.</span>
+        <div className="footer-privacy-links">
+          <Link href="/privacy">Privacy Notice</Link>
+          <PrivacySettingsButton />
+          <span>Thoughtful strategy. Sustainable growth.</span>
+        </div>
       </div>
     </footer>
   );

@@ -27,10 +27,11 @@ test("CTA registry contains required business journeys", () => {
   for (const id of [
     "take_smarter_hustle_assessment",
     "explore_coaching_pathways",
+    "view_business_coaching",
     "book_coaching_session",
     "book_free_discovery_call",
     "apply_accelerator",
-    "get_referral_link",
+    "philly_host_support",
     "download_toolkit",
     "subscribe_now",
     "visit_knowledge_hub",

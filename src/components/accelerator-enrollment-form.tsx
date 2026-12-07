@@ -18,21 +18,10 @@ export function AcceleratorEnrollmentForm() {
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form).entries());
     try {
-      const response = await fetch("/api/assessment", {
+      const response = await fetch("/api/accelerator-application", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          completed: true,
-          score: 12,
-          name: values.name,
-          email: values.email,
-          stage: values.stage,
-          applicationType: "accelerator",
-          consent: values.consent === "on",
-          website: values.website,
-          cfTurnstileResponse: turnstileToken,
-          message: JSON.stringify({ ...values, applicationType: "accelerator" }),
-        }),
+        body: JSON.stringify({ ...values, consent: values.consent === "on", cfTurnstileResponse: turnstileToken }),
       });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "Unable to submit your application.");

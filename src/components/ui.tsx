@@ -65,8 +65,8 @@ export function FeatureCard({
 export function CtaBanner({
   title,
   text,
-  buttonLabel = "Book Your Consultation",
-  href = "/contact",
+  buttonLabel = "Request a Consultation",
+  href = "/booking",
 }: {
   title: string;
   text: string;

@@ -14,10 +14,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/fifa-airbnb-referral",
     "/resources",
     "/shorty-business-action-plan",
+    "/privacy",
   ];
   return routes.map((route) => ({
     url: `${baseUrl.replace(/\/$/, "")}${route}`,
-    lastModified: new Date(),
     changeFrequency: route === "" ? "weekly" : "monthly",
     priority: route === "" ? 1 : 0.8,
   }));

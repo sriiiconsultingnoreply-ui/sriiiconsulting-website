@@ -3,8 +3,14 @@ import Link from "next/link";
 import { ArrowRight, BarChart3, Clock3, ShieldCheck, Sparkles } from "lucide-react";
 import { ReadinessAssessment } from "@/components/readiness-assessment";
 import { Eyebrow, FeatureCard, Photo, SectionHeading } from "@/components/ui";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = { title: "Hustle Readiness Assessment" };
+export const metadata: Metadata = pageMetadata({
+  title: "Smarter Hustle Readiness Check",
+  description: "Reflect on your business readiness and get a practical next step with this 11-question self-assessment.",
+  path: "/assessment",
+  image: "/assets/images/sam.jpg",
+});
 
 export default function AssessmentPage() {
   return (

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Bookmark, CalendarDays, FileText, Search, SlidersHorizontal } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { resourceCategories, resources } from "@/data/resources";
 import { trackResourceDownload } from "@/config/ctas";
 
@@ -10,6 +10,47 @@ export function ResourceLibrary({ query, onQueryChange }: { query: string; onQue
   const [category, setCategory] = useState("All Resources");
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [showSaved, setShowSaved] = useState(false);
+  const [savedItemsLoaded, setSavedItemsLoaded] = useState(false);
+  const [storageWarning, setStorageWarning] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    let loadedIds: string[] = [];
+    let warning = false;
+    try {
+      const saved = window.localStorage.getItem("srii_saved_resources");
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          loadedIds = parsed.filter((id): id is string =>
+            typeof id === "string" && resources.some((resource) => resource.id === id),
+          );
+        }
+      }
+    } catch {
+      warning = true;
+    }
+    queueMicrotask(() => {
+      if (!active) return;
+      setSavedIds(loadedIds);
+      setStorageWarning(warning);
+      setSavedItemsLoaded(true);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!savedItemsLoaded) return;
+    let active = true;
+    try {
+      window.localStorage.setItem("srii_saved_resources", JSON.stringify(savedIds));
+    } catch {
+      queueMicrotask(() => {
+        if (active) setStorageWarning(true);
+      });
+    }
+    return () => { active = false; };
+  }, [savedIds, savedItemsLoaded]);
 
   const filtered = useMemo(() => resources.filter((resource) => {
     const matchesText = `${resource.title} ${resource.description} ${resource.category}`.toLowerCase().includes(query.trim().toLowerCase());
@@ -33,6 +74,7 @@ export function ResourceLibrary({ query, onQueryChange }: { query: string; onQue
             <button className={`saved-toggle${showSaved ? " active" : ""}`} onClick={() => setShowSaved(!showSaved)} type="button"><Bookmark size={15} /> Saved Items ({savedIds.length})</button>
           </div>
           <div className="resource-result-count"><span><SlidersHorizontal size={15} /> Showing {filtered.length} {filtered.length === 1 ? "result" : "results"}</span><button className="reset-filters" type="button" onClick={() => { setCategory("All Resources"); onQueryChange(""); setShowSaved(false); }}>Clear filters</button></div>
+          {storageWarning && <p className="resource-storage-warning" role="status">Saved items are available only for this visit because browser storage is unavailable.</p>}
           {filtered.length ? <div className="resource-grid">
             {filtered.map((resource) => {
               const isSaved = savedIds.includes(resource.id);

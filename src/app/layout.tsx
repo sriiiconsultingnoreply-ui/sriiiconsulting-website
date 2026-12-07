@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteChatWidget } from "@/components/site-chat-widget";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AnalyticsConsentAndTracking } from "@/components/analytics";
 import { Suspense } from "react";
 import "./globals.css";
@@ -19,13 +17,6 @@ export const metadata: Metadata = {
     icon: "/assets/images/logo.png",
   },
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://sriiiconsulting.org"),
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    title: "SriiiConsulting | Work smarter. Build stronger.",
-    description: "Business coaching, practical tools and community for purpose-driven entrepreneurs.",
-    images: [{ url: "/assets/images/logo.png", width: 512, height: 512 }],
-  },
 };
 
 export default function RootLayout({
@@ -41,8 +32,6 @@ export default function RootLayout({
         <main>{children}</main>
         <SiteFooter />
         <SiteChatWidget />
-        <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   );

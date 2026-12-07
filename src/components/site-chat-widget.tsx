@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Bot, MessageCircle, Send, X } from "lucide-react";
 import { FormEvent, useState } from "react";
+import { formatCoachReply } from "@/lib/coach-reply";
 
 type ChatMessage = { role: "coach" | "visitor"; text: string };
 
@@ -28,15 +29,16 @@ export function SiteChatWidget() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ field: "general", context: message }),
       });
-      const result = await response.json() as { data?: { suggestion?: string } };
+      const result = await response.json() as { data?: { suggestion?: string }; error?: string };
+      if (!response.ok) throw new Error(result.error || "Coach Sam couldn’t prepare a reply. Please try again.");
       setMessages((current) => [
         ...current,
-        { role: "coach", text: result.data?.suggestion || "I can help you find the right next step. Try the Shorty Business Action Plan or request a coaching consultation." },
+        { role: "coach", text: formatCoachReply(result.data?.suggestion || "I can help you find the right next step. Try the Shorty Business Action Plan or request a coaching consultation.") },
       ]);
-    } catch {
+    } catch (error) {
       setMessages((current) => [
         ...current,
-        { role: "coach", text: "I’m here to help. Open the Shorty Business Action Plan or visit our coaching and booking pages." },
+        { role: "coach", text: error instanceof Error ? error.message : "Coach Sam couldn’t prepare a reply. Please try again." },
       ]);
     } finally {
       setLoading(false);

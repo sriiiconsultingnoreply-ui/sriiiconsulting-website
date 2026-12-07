@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { CalendarDays, CheckCircle2, Clock3, Compass } from "lucide-react";
 import { BookingForm } from "@/components/booking-form";
 import { Eyebrow, Photo } from "@/components/ui";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Book a Coaching Consultation",
   description: "Request a SriiiConsulting coaching consultation and tell us what support you need.",
-};
+  path: "/booking",
+  image: "/assets/images/reed.JPG",
+});
 
 export default function BookingPage() {
   return (

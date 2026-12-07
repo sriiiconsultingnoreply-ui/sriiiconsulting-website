@@ -8,7 +8,7 @@ import { getCta, trackCtaLink } from "@/config/ctas";
 
 const links = [
   { href: "/", label: "Home" },
-  { href: "/#coaching", label: "Business Coaching" },
+  { href: "/business-coaching", label: "Business Coaching" },
   { href: "/accelerator", label: "Side Hustle Accelerator" },
   { href: "/resources", label: "Resources" },
   { href: "/contact", label: "Contact" },

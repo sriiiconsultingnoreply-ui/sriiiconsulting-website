@@ -36,6 +36,7 @@ function fallbackIntelligence(input: {
   if (input.submissionType === "booking_request") intent = "Booking request";
   else if (input.submissionType === "newsletter") intent = "Newsletter";
   else if (input.submissionType === "assessment") intent = "Assessment";
+  else if (input.submissionType === "sbap_plan") intent = "Shorty Business Action Plan";
   else if (/accelerator|cohort/.test(text)) intent = "Accelerator application";
   else if (/partner/.test(text)) intent = "Partnership";
   else if (/group|workshop|training/.test(text)) intent = "Group training";
@@ -59,6 +60,8 @@ function fallbackIntelligence(input: {
         : "SriiiConsulting Smart Hustler Toolkit",
     recommendedNextAction: intent === "Booking request"
       ? "Review the booking request and prepare personalized scheduling next steps."
+      : intent === "Shorty Business Action Plan"
+        ? "Review the completed Shorty Business Action Plan and follow up on the visitor's requested next steps."
       : "Review the enquiry and prepare an appropriate response.",
     personalisationContext: firstName ? `Address ${firstName} personally and reference their stated enquiry.` : "Use a warm, general greeting.",
     factualContext: clean(input.message, 300) || "No additional submitted context.",
@@ -81,7 +84,6 @@ export async function analyseLead(input: {
 
   const submittedFacts = [
     `Name: ${clean(input.name, 160) || "Not provided"}`,
-    `Email: ${clean(input.email, 254) || "Not provided"}`,
     `Submission type: ${clean(input.submissionType, 80) || "Other"}`,
     `Interest: ${clean(input.interest, 120) || "Not provided"}`,
     `Business stage: ${clean(input.stage, 80) || "Not provided"}`,

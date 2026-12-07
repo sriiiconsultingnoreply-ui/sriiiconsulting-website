@@ -4,6 +4,7 @@ import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { trackGaEvent } from "@/lib/analytics";
 import { TurnstileWidget } from "@/components/turnstile-widget";
+import { getReadinessCategory, READINESS_QUESTION_COUNT } from "@/lib/readiness-assessment";
 
 const questions = [
   "I have ideas about what I want to create, learn, or build - whether it is a project, skill, or side hustle.",
@@ -19,17 +20,11 @@ const questions = [
   "I am open to exploring new opportunities, projects, skills, or side hustles.",
 ];
 
-function getCategory(score: number) {
-  if (score <= 54) return { title: "Curious Starter", className: "curious", text: "You have useful ideas and a starting point. Build clarity by learning, testing one simple idea, and choosing a small first step." };
-  if (score <= 93) return { title: "Motivated Mover", className: "mover", text: "You have momentum and enough structure to keep moving. Turn your ideas into a focused plan, repeatable actions, and measurable progress." };
-  return { title: "Smart Hustler", className: "hustler", text: "You have a strong foundation. Focus on sustainable systems, clear offers, strong customer relationships, and support that protects your capacity." };
-}
-
 export function ReadinessAssessment({ modal = false }: { modal?: boolean }) {
   const [step, setStep] = useState(-1);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [answers, setAnswers] = useState<number[]>(Array(11).fill(5));
+  const [answers, setAnswers] = useState<number[]>(Array(READINESS_QUESTION_COUNT).fill(5));
   const [complete, setComplete] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [challengeVersion, setChallengeVersion] = useState(0);
@@ -37,9 +32,10 @@ export function ReadinessAssessment({ modal = false }: { modal?: boolean }) {
   const [submitError, setSubmitError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [sheetSync, setSheetSync] = useState<"synced" | "failed" | "not_configured" | null>(null);
 
   const score = answers.reduce((total, answer) => total + answer, 0);
-  const category = getCategory(score);
+  const category = getReadinessCategory(score);
   const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   async function submitAssessment() {
@@ -47,20 +43,6 @@ export function ReadinessAssessment({ modal = false }: { modal?: boolean }) {
     setSubmitting(true);
     setSubmitError("");
     const answerMap = Object.fromEntries(questions.map((_, index) => [`q${index + 1}`, answers[index]]));
-    const formData = {
-      firstName: name.trim(),
-      email: email.trim(),
-      score,
-      category: category.title,
-      timestamp: new Date().toISOString(),
-      source: "SriiiConsulting Website",
-      ...answerMap,
-    };
-    try {
-      window.localStorage.setItem(`formBackup_${Date.now()}`, JSON.stringify(formData));
-    } catch {
-      // Submission should continue even if browser storage is unavailable.
-    }
     try {
       const response = await fetch("/api/assessment", {
         method: "POST",
@@ -69,21 +51,18 @@ export function ReadinessAssessment({ modal = false }: { modal?: boolean }) {
           completed: true,
           name: name.trim(),
           email: email.trim(),
-          score,
-          category: category.title,
           answers: answerMap,
           consent,
           cfTurnstileResponse: turnstileToken,
         }),
       });
-      const result = await response.json() as { error?: string };
+      const result = await response.json() as {
+        error?: string;
+        sheetSync?: "synced" | "failed" | "not_configured";
+      };
       if (!response.ok) throw new Error(result.error || "We could not save your readiness check.");
       setSubmitted(true);
-      try {
-        window.localStorage.setItem("lastSubmission", JSON.stringify({ ...formData, saved: true, time: new Date().toISOString() }));
-      } catch {
-        // Submission has already reached the CRM.
-      }
+      setSheetSync(result.sheetSync || "not_configured");
       trackGaEvent("assessment_completed", { score, category: category.title });
       return true;
     } catch (error) {
@@ -100,11 +79,12 @@ export function ReadinessAssessment({ modal = false }: { modal?: boolean }) {
     setStep(-1);
     setName("");
     setEmail("");
-    setAnswers(Array(11).fill(5));
+    setAnswers(Array(READINESS_QUESTION_COUNT).fill(5));
     setComplete(false);
     setSubmitted(false);
     setSubmitError("");
     setConsent(false);
+    setSheetSync(null);
   }
 
   if (complete) {
@@ -133,7 +113,12 @@ export function ReadinessAssessment({ modal = false }: { modal?: boolean }) {
           )}
         </div>
         {submitted ? (
-          <p className="hustle-status" role="status"><Check size={16} /> Your result was saved and added to the SriiiConsulting follow-up system.</p>
+          <>
+            <p className="hustle-status" role="status"><Check size={16} /> Your result was saved to SriiiConsulting&apos;s follow-up system.</p>
+            {sheetSync === "synced" && <p className="hustle-status">A copy was also sent to the assessment spreadsheet.</p>}
+            {sheetSync === "failed" && <p className="form-error" role="alert">Your result is saved in the follow-up system, but the spreadsheet copy did not complete. Please contact us if you need a copy.</p>}
+            {sheetSync === "not_configured" && <p className="hustle-status">Spreadsheet export is not currently configured; the CRM is the saved record.</p>}
+          </>
         ) : submitting ? (
           <p className="hustle-status" role="status">Saving your result...</p>
         ) : submitError ? (

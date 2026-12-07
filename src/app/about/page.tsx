@@ -1,9 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Heart, Lightbulb, ShieldCheck } from "lucide-react";
 import { CtaBanner, Eyebrow, FeatureCard, Photo, SectionHeading } from "@/components/ui";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = { title: "About Us" };
+export const metadata = pageMetadata({
+  title: "About SriiiConsulting",
+  description: "Meet SriiiConsulting and learn about its practical, people-centered approach to business coaching.",
+  path: "/about",
+  image: "/assets/images/sam.jpg",
+});
 
 export default function AboutPage() {
   return (

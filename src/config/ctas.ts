@@ -1,4 +1,4 @@
-import { captureCampaignAttribution, trackGaEvent } from "@/lib/analytics";
+import { captureCampaignAttribution, hasAnalyticsConsent, trackGaEvent } from "@/lib/analytics";
 
 export type CtaCategory =
   | "booking"
@@ -21,6 +21,15 @@ export type CtaDefinition = {
 };
 
 export const ctaRegistry = {
+  build_shorty_business_action_plan: {
+    id: "build_shorty_business_action_plan",
+    label: "Build Your Shorty Business Action Plan",
+    destination: "/shorty-business-action-plan",
+    category: "navigation",
+    trackingEvent: "cta_click",
+    journey: "shorty_business_action_plan",
+    destinationStatus: "verified",
+  },
   take_smarter_hustle_assessment: {
     id: "take_smarter_hustle_assessment",
     label: "Take the Smarter Hustle Readiness Check",
@@ -39,9 +48,18 @@ export const ctaRegistry = {
     journey: "coaching",
     destinationStatus: "verified",
   },
+  view_business_coaching: {
+    id: "view_business_coaching",
+    label: "Explore Business Coaching",
+    destination: "/business-coaching",
+    category: "coaching",
+    trackingEvent: "cta_click",
+    journey: "business_coaching",
+    destinationStatus: "verified",
+  },
   book_coaching_session: {
     id: "book_coaching_session",
-    label: "Book a Session",
+    label: "Request a Session",
     destination: "/booking",
     category: "booking",
     trackingEvent: "booking_request",
@@ -50,8 +68,8 @@ export const ctaRegistry = {
   },
   book_free_discovery_call: {
     id: "book_free_discovery_call",
-    label: "Book Free Discovery Call",
-    destination: "/contact",
+    label: "Request a Discovery Call",
+    destination: "/booking",
     category: "booking",
     trackingEvent: "booking_request",
     journey: "discovery_call",
@@ -66,13 +84,13 @@ export const ctaRegistry = {
     journey: "accelerator_application",
     destinationStatus: "verified",
   },
-  get_referral_link: {
-    id: "get_referral_link",
-    label: "Get the Referral Link",
+  philly_host_support: {
+    id: "philly_host_support",
+    label: "Explore Philly Hosting Support",
     destination: "/fifa-airbnb-referral",
-    category: "referral",
+    category: "coaching",
     trackingEvent: "cta_click",
-    journey: "airbnb_referral",
+    journey: "philly_host_support",
     destinationStatus: "verified",
   },
   download_toolkit: {
@@ -111,7 +129,7 @@ export function getCta(id: CtaId): CtaDefinition {
 }
 
 export function trackCtaLink(cta: CtaDefinition, sourcePage: string) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !hasAnalyticsConsent()) return;
   trackGaEvent(cta.trackingEvent, {
     cta_id: cta.id,
     cta_label: cta.label,
@@ -144,7 +162,7 @@ export function trackCtaLink(cta: CtaDefinition, sourcePage: string) {
 }
 
 export function trackResourceDownload(resourceId: string, filePath: string, sourcePage: string) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !hasAnalyticsConsent()) return;
   trackGaEvent("resource_download", {
     resource_id: resourceId,
     page_source: sourcePage,

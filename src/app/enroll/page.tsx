@@ -1,12 +1,15 @@
-import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { AcceleratorEnrollmentForm } from "@/components/accelerator-enrollment-form";
+import { CtaLink } from "@/components/cta-link";
 import { Eyebrow, Photo } from "@/components/ui";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Enroll in the Side Hustle Accelerator",
   description: "Apply for the SriiiConsulting Sustainable Side Hustle Accelerator.",
-};
+  path: "/enroll",
+  image: "/assets/images/edited.png",
+});
 
 export default function EnrollPage() {
   return (
@@ -34,6 +37,7 @@ export default function EnrollPage() {
               <li><Check size={16} /> A 30–90 day action plan</li>
               <li><Check size={16} /> A 2–3 page Shorty Business Action Plan</li>
             </ul>
+            <p>Want to map your ideas before applying? <CtaLink ctaId="build_shorty_business_action_plan" sourcePage="enroll">Build your Shorty Action Plan</CtaLink>.</p>
           </aside>
           <AcceleratorEnrollmentForm />
         </div>

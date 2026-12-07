@@ -57,65 +57,107 @@ export async function sendTransactionalEmail(input: {
   contactEmail?: string;
 }) {
   const supabase = getSupabaseAdmin();
+  let deliveryId: string = randomUUID();
+  let attemptsBefore = 0;
+
   if (supabase) {
-    const { data: existing } = await supabase
+    const { data: existing, error } = await supabase
       .from("automation_email_deliveries")
-      .select("id")
+      .select("id,status,attempts,provider_message_id")
       .eq("idempotency_key", input.idempotencyKey)
-      .limit(1);
-    if (existing?.length) return { sent: false, duplicate: true };
+      .maybeSingle();
+    if (error) throw new Error(`Could not check email delivery status: ${error.message}`);
+
+    if (existing?.status === "sent") {
+      return {
+        sent: true,
+        duplicate: true,
+        providerMessageId: String(existing.provider_message_id || ""),
+      };
+    }
+    if (existing?.status === "pending") {
+      return { sent: false, duplicate: true, pending: true };
+    }
+    if (existing) {
+      deliveryId = String(existing.id);
+      attemptsBefore = Number(existing.attempts) || 0;
+      const { data: claimed, error: claimError } = await supabase
+        .from("automation_email_deliveries")
+        .update({ status: "pending", failure_reason: "", updated_at: new Date().toISOString() })
+        .eq("id", deliveryId)
+        .eq("status", existing.status)
+        .select("id")
+        .maybeSingle();
+      if (claimError) throw new Error(`Could not retry email delivery: ${claimError.message}`);
+      if (!claimed) return { sent: false, duplicate: true, pending: true };
+    } else {
+      const { error: insertError } = await supabase.from("automation_email_deliveries").insert({
+        id: deliveryId,
+        idempotency_key: input.idempotencyKey,
+        email_type: input.type,
+        recipient: input.to,
+        subject: input.subject,
+        status: "pending",
+        attempts: 0,
+      });
+      if (insertError?.code === "23505") return { sent: false, duplicate: true, pending: true };
+      if (insertError) throw new Error(`Could not record email delivery: ${insertError.message}`);
+    }
   }
 
-  const deliveryId = randomUUID();
-  if (supabase) {
-    await supabase.from("automation_email_deliveries").insert({
-      id: deliveryId,
-      idempotency_key: input.idempotencyKey,
-      email_type: input.type,
-      recipient: input.to,
-      subject: input.subject,
-      status: "pending",
-      attempts: 0,
-    });
+  async function updateDelivery(values: Record<string, unknown>) {
+    if (!supabase) return;
+    const { error } = await supabase.from("automation_email_deliveries").update({
+      ...values,
+      updated_at: new Date().toISOString(),
+    }).eq("id", deliveryId);
+    if (error) throw new Error(`Could not update email delivery status: ${error.message}`);
   }
 
   const smtp = getTransporter();
   if (!smtp) {
-    if (supabase) await supabase.from("automation_email_deliveries").update({
+    await updateDelivery({
       status: "failed",
       failure_reason: "smtp_not_configured",
-      attempts: 1,
-    }).eq("id", deliveryId);
+      attempts: attemptsBefore + 1,
+    });
     return { sent: false, duplicate: false, reason: "smtp_not_configured" };
   }
 
   for (let attempt = 1; attempt <= 3; attempt++) {
+    let info: { messageId?: string };
     try {
-      const info = await smtp.sendMail({
-        from: `"SriiiConsulting" <noreply@sriiiconsulting.org>`,
-        to: input.to,
-        replyTo: process.env.CRM_MAIL_REPLY_TO || process.env.MAIL_FROM || process.env.SMTP_USER,
-        subject: input.subject,
-        text: input.template.text,
-        html: input.template.html,
+      info = await new Promise((resolve, reject) => {
+        smtp.sendMail({
+          from: `"SriiiConsulting" <noreply@sriiiconsulting.org>`,
+          to: input.to,
+          replyTo: process.env.CRM_MAIL_REPLY_TO || process.env.MAIL_FROM || process.env.SMTP_USER,
+          subject: input.subject,
+          text: input.template.text,
+          html: input.template.html,
+        }, (error, result) => {
+          if (error) reject(error);
+          else resolve(result);
+        });
       });
-      if (supabase) await supabase.from("automation_email_deliveries").update({
-        status: "sent",
-        attempts: attempt,
-        provider_message_id: String(info.messageId || ""),
-      }).eq("id", deliveryId);
-      return { sent: true, duplicate: false, providerMessageId: info.messageId };
     } catch (error) {
       const reason = error instanceof Error ? error.message.slice(0, 500) : "smtp_send_failed";
-      if (attempt === 3 && supabase) {
-        await supabase.from("automation_email_deliveries").update({
+      if (attempt === 3) {
+        await updateDelivery({
           status: "failed",
-          attempts: attempt,
+          attempts: attemptsBefore + attempt,
           failure_reason: reason,
-        }).eq("id", deliveryId);
+        });
       }
       if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, 200 * attempt));
+      continue;
     }
+    await updateDelivery({
+      status: "sent",
+      attempts: attemptsBefore + attempt,
+      provider_message_id: String(info.messageId || ""),
+    });
+    return { sent: true, duplicate: false, providerMessageId: info.messageId };
   }
   return { sent: false, duplicate: false, reason: "smtp_send_failed" };
 }

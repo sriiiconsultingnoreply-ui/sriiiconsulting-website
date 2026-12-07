@@ -2,8 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowRight, Check, Compass, Lightbulb, UsersRound } from "lucide-react";
 import { CtaBanner, Eyebrow, FeatureCard, Photo, SectionHeading } from "@/components/ui";
+import { CtaLink } from "@/components/cta-link";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = { title: "Side Hustle Accelerator" };
+export const metadata: Metadata = pageMetadata({
+  title: "Side Hustle Accelerator",
+  description: "Explore a practical accelerator for side hustlers and founders building sustainable businesses.",
+  path: "/accelerator",
+  image: "/assets/images/edited.png",
+});
 
 
 export default function AcceleratorPage() {
@@ -42,7 +49,7 @@ export default function AcceleratorPage() {
             <details><summary><span>Module 1</span> Side Hustle Why &amp; Mission Statements and Vision Board</summary><p>Build a mission and vision that connect your business to your purpose and lifestyle.</p></details>
             <details><summary><span>Module 2</span> Research, Package &amp; Monetize</summary><p>Understand customers, shape your offer, and identify practical revenue streams.</p></details>
             <details><summary><span>Module 3</span> Finance, Budgeting &amp; Tracking</summary><p>Learn essential money practices and track progress with useful metrics.</p></details>
-            <details><summary><span>Module 4</span> Shorty Business Blueprint</summary><p>Complete a clear Shorty Business Action Plan you can continue using.</p></details>
+            <details><summary><span>Module 4</span> Shorty Business Blueprint</summary><p>Complete a clear Shorty Business Action Plan you can continue using.</p><p><CtaLink ctaId="build_shorty_business_action_plan" sourcePage="accelerator" className="button button-outline">Build your plan <ArrowRight size={16} /></CtaLink></p></details>
           </div>
           <div className="accelerator-signup"><a className="button" href="/enroll">SIGN ME UP!</a></div>
         </div>
@@ -53,7 +60,7 @@ export default function AcceleratorPage() {
           {[["/assets/images/sayonna.png","Sayonna Davis","Great Course. I am glad I did this program. I could follow along at my own pace."],["/assets/images/zina.png","Zina Lorick","The Accelerator Zoom meetings were very important and knowledgeable. They give information that can help with ideas for your project."],["/assets/images/delilah.jpg","Delilah Herbin","Excellent course. Reed provides all the information needed to start your own business and explains each step with examples."]].map(([image,name,quote]) => <article key={name}><Image src={image} alt={name} width={86} height={86} /><h3>{name}</h3><small>Side Hustle Accelerator Graduate</small><p>&ldquo;{quote}&rdquo;</p></article>)}
         </div>
       </section>
-      <section className="container section-bottom"><CtaBanner title="Ready to start your journey?" text="Schedule your free consultation today and discover how we can help you achieve your business goals." buttonLabel="Book Now - It's Free" href="/booking" /></section>
+      <section className="container section-bottom"><CtaBanner title="Ready to start your journey?" text="Request a free consultation to discuss your goals and the support that could fit." buttonLabel="Request a Free Consultation" href="/booking" /></section>
     </>
   );
 }

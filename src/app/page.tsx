@@ -1,6 +1,15 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Compass, HeartHandshake, Lightbulb, UsersRound } from "lucide-react";
 import { CtaBanner, Eyebrow, FeatureCard, Photo, SectionHeading } from "@/components/ui";
+import { CtaLink } from "@/components/cta-link";
+import { pageMetadata } from "@/lib/page-metadata";
+
+export const metadata = pageMetadata({
+  title: "Business Coaching for Purpose-Driven Founders",
+  description: "Find practical business coaching, readiness tools, and sustainable growth support for your next step.",
+  path: "/",
+  image: "/assets/images/herophoto.png",
+});
 const pathways = [
   { icon: Lightbulb, title: "Start or grow a business", text: "Explore an idea, start a side hustle, or improve an existing business.", cta: "Check my readiness", href: "/assessment" },
   { icon: Compass, title: "Move an existing idea forward", text: "Clarify your offer, reach customers, improve marketing, or plan your next stage.", cta: "Explore coaching", href: "/business-coaching" },
@@ -22,8 +31,8 @@ export default function HomePage() {
           <h1>Turn purpose into <span>momentum.</span></h1>
           <p>Whether you are starting a business, moving an existing idea forward, or exploring a partnership, find the clearest next step for where you are today.</p>
           <div className="button-row">
-            <Link className="button" href="/assessment">Take the Readiness Check <ArrowRight size={17} /></Link>
-            <Link className="button button-outline" href="/booking">Book a Coaching Session</Link>
+            <CtaLink className="button" ctaId="take_smarter_hustle_assessment" sourcePage="home_hero">Take the Readiness Check <ArrowRight size={17} /></CtaLink>
+            <CtaLink className="button button-outline" ctaId="book_coaching_session" sourcePage="home_hero">Request a Coaching Session</CtaLink>
           </div>
           <div className="home-proof-line"><i /><span>Rooted in community · Built for real life · Designed for execution</span></div>
         </div>
@@ -42,7 +51,9 @@ export default function HomePage() {
             {pathways.map((item) => (
               <FeatureCard key={item.title} icon={item.icon} title={item.title}>
                 {item.text}
-                <Link className="text-link pathway-link" href={item.href}>{item.cta} <ArrowUpRight size={16} /></Link>
+                {item.href === "/business-coaching" ? (
+                  <CtaLink className="text-link pathway-link" ctaId="view_business_coaching" sourcePage="home_pathways">{item.cta} <ArrowUpRight size={16} /></CtaLink>
+                ) : <Link className="text-link pathway-link" href={item.href}>{item.cta} <ArrowUpRight size={16} /></Link>}
               </FeatureCard>
             ))}
           </div>
@@ -94,7 +105,7 @@ export default function HomePage() {
           {[["01", "Get clear", "Name what you want your business to make possible."], ["02", "Build your plan", "Turn the big vision into focused, doable priorities."], ["03", "Grow sustainably", "Put your systems into action with support along the way."]].map(([number, title, text]) => <article className="step-card" key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p></article>)}
         </div>
       </section>
-      <section className="container section-bottom"><CtaBanner title="Let's make your next move a meaningful one." text="Book a free conversation to talk through your goals and explore the right support for you." /></section>
+      <section className="container section-bottom"><CtaBanner title="Let's make your next move a meaningful one." text="Request a free conversation to talk through your goals and explore the right support for you." buttonLabel="Request a Free Conversation" href="/booking" /></section>
     </>
   );
 }
