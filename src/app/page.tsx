@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Clock3, HeartHandshake, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Compass, HeartHandshake, Lightbulb, UsersRound } from "lucide-react";
 import { CtaBanner, Eyebrow, FeatureCard, Photo, SectionHeading } from "@/components/ui";
-
-const audience = [
-  { icon: Clock3, title: "The Overwhelmed Founder", text: "You built something with heart. Now let's make the day-to-day feel lighter with the right workflows and support.", items: ["Workflow automation", "Delegation frameworks", "Burnout recovery"] },
-  { icon: ShieldCheck, title: "The Purposeful Scaler", text: "Your business is growing, and you want to grow with intention - not at the expense of your values.", items: ["Culture design", "Hiring strategy", "Impact measurement"] },
-  { icon: Sparkles, title: "The Transitioning Artist", text: "Your creativity deserves a sustainable business model that gives your ideas room to thrive.", items: ["Revenue planning", "Brand systems", "Sustainable operations"] },
+const pathways = [
+  { icon: Lightbulb, title: "Start or grow a business", text: "Explore an idea, start a side hustle, or improve an existing business.", cta: "Check my readiness", href: "/assessment" },
+  { icon: Compass, title: "Move an existing idea forward", text: "Clarify your offer, reach customers, improve marketing, or plan your next stage.", cta: "Explore coaching", href: "/business-coaching" },
+  { icon: UsersRound, title: "Explore programs and partnerships", text: "Connect with training, community programs, workshops, or collaborative initiatives.", cta: "View programs", href: "/accelerator" },
 ];
 
 const services = [
@@ -21,10 +20,10 @@ export default function HomePage() {
         <div className="hero-copy">
           <Eyebrow>WORK SMARTER. BUILD STRONGER.</Eyebrow>
           <h1>Turn purpose into <span>momentum.</span></h1>
-          <p>SriiiConsulting helps founders turn vision into practical systems, clear decisions and sustainable growth, without sacrificing the life they are building for.</p>
+          <p>Whether you are starting a business, moving an existing idea forward, or exploring a partnership, find the clearest next step for where you are today.</p>
           <div className="button-row">
-            <Link className="button" href="/booking">Book a Coaching Session <ArrowRight size={17} /></Link>
-            <Link className="button button-outline" href="/assessment">Take the Readiness Check</Link>
+            <Link className="button" href="/assessment">Take the Readiness Check <ArrowRight size={17} /></Link>
+            <Link className="button button-outline" href="/booking">Book a Coaching Session</Link>
           </div>
           <div className="home-proof-line"><i /><span>Rooted in community · Built for real life · Designed for execution</span></div>
         </div>
@@ -36,11 +35,16 @@ export default function HomePage() {
 
       <section className="section section-muted">
         <div className="container">
-          <SectionHeading eyebrow="WHO WE SERVE" title="Is This Right for You?" centered>
-            We support founders at a pivotal crossroads in their entrepreneurial journey.
+          <SectionHeading eyebrow="WHAT ARE YOU TRYING TO MAKE HAPPEN?" title="Choose the path that fits you." centered>
+            Start where you are. SriiiConsulting will help you identify a practical next step.
           </SectionHeading>
-          <div className="card-grid three">
-            {audience.map((item) => <FeatureCard key={item.title} icon={item.icon} title={item.title}>{item.text}<ul className="mini-list">{item.items.map((text) => <li key={text}><Check size={14} />{text}</li>)}</ul></FeatureCard>)}
+          <div className="card-grid three visitor-pathways">
+            {pathways.map((item) => (
+              <FeatureCard key={item.title} icon={item.icon} title={item.title}>
+                {item.text}
+                <Link className="text-link pathway-link" href={item.href}>{item.cta} <ArrowUpRight size={16} /></Link>
+              </FeatureCard>
+            ))}
           </div>
         </div>
       </section>

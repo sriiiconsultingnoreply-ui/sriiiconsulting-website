@@ -11,7 +11,10 @@ export default function ContactPage() {
       <section className="hero page-hero contact-hero">
         <div className="hero-copy">
           <Eyebrow>GET IN TOUCH</Eyebrow>
-          <h1>Let&apos;s Build Something <span>Impactful</span> Together.</h1>
+          <h2 className="contact-hero-title">
+            <span className="contact-hero-line">Let&apos;s Build Something</span>
+            <span className="contact-hero-line"><span className="contact-hero-accent">Impactful</span> Together.</span>
+          </h2>
           <p>Whether you&apos;re looking to scale your side hustle or refine your corporate strategy, we&apos;re here to provide the clarity and coaching you need.</p>
           <div className="button-row"><a className="button" href="#contact-form">Book a Free Consult <ArrowRight size={17} /></a><a className="button button-outline" href="#faq">View FAQ</a></div>
         </div>

@@ -4,7 +4,20 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { verifyTurnstile } from "@/lib/turnstile";
 
 export async function POST(request: Request) {
-  let body: { email?: unknown; name?: unknown; score?: unknown; completed?: unknown; website?: unknown; applicationType?: unknown; message?: unknown; stage?: unknown; consent?: unknown; cfTurnstileResponse?: unknown };
+  let body: {
+    email?: unknown;
+    name?: unknown;
+    score?: unknown;
+    answers?: unknown;
+    category?: unknown;
+    completed?: unknown;
+    website?: unknown;
+    applicationType?: unknown;
+    message?: unknown;
+    stage?: unknown;
+    consent?: unknown;
+    cfTurnstileResponse?: unknown;
+  };
   try {
     body = await request.json() as typeof body;
   } catch {
@@ -22,7 +35,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Assessment is not complete." }, { status: 400 });
   }
   const score = Number(body.score);
-  if (!Number.isFinite(score) || score < 0 || score > 20) {
+  if (!Number.isFinite(score) || score < 11 || score > 110) {
     return NextResponse.json({ error: "Invalid assessment score." }, { status: 400 });
   }
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -57,7 +70,32 @@ export async function POST(request: Request) {
       identityEstablished: true,
       applicationType: typeof body.applicationType === "string" ? body.applicationType : "assessment",
       consent: body.consent === true,
+      category: typeof body.category === "string" ? body.category : undefined,
+      answers: body.answers && typeof body.answers === "object" ? body.answers : undefined,
     },
   });
+
+  const sheetWebhook = process.env.ASSESSMENT_SHEET_WEBHOOK_URL;
+  if (sheetWebhook) {
+    try {
+      await fetch(sheetWebhook, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          timestamp: new Date().toISOString(),
+          source: "SriiiConsulting Website",
+          leadId: result.leadId,
+          name,
+          email,
+          score,
+          category: typeof body.category === "string" ? body.category : undefined,
+          answers: body.answers && typeof body.answers === "object" ? body.answers : undefined,
+          consent: body.consent === true,
+        }),
+      });
+    } catch {
+      // CRM submission remains authoritative; an optional sheet export must not change the visitor result.
+    }
+  }
   return NextResponse.json({ ok: true, leadId: result.leadId }, { status: 201 });
 }

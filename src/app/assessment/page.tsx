@@ -13,9 +13,9 @@ export default function AssessmentPage() {
         <div className="hero-copy">
           <Eyebrow>SELF-DISCOVERY TOOL</Eyebrow>
           <h1>Work <span>Smarter.</span> Measure Your Hustle Readiness.</h1>
-          <p>Scaling a business requires more than long hours. It takes a strategic mindset and sustainable systems. This assessment helps you reflect on your strengths and growth areas in about 10 minutes.</p>
+          <p>Scaling a business requires more than long hours. It takes a strategic mindset and sustainable systems. This assessment helps you reflect on your readiness in about 2 minutes.</p>
           <div className="button-row"><a className="button" href="#readiness-check">Take the Smarter Hustle Readiness Check <ArrowRight size={17} /></a><a className="button button-outline" href="#sample-report">View Sample Report</a></div>
-          <div className="assessment-stats"><span><strong>10</strong> questions</span><span><strong>~10 min</strong> to complete</span><span><strong>100%</strong> private</span></div>
+          <div className="assessment-stats"><span><strong>11</strong> questions</span><span><strong>~2 min</strong> to complete</span><span><strong>Private</strong> and secure</span></div>
         </div>
         <div className="hero-visual">
           <Photo className="hero-photo assessment-photo" src="/assets/images/sam.jpg" alt="A SriiiConsulting business coaching portrait" priority />
@@ -33,10 +33,10 @@ export default function AssessmentPage() {
         </div>
       </section>
       <section className="section container assessment-section" id="readiness-check">
-        <div className="assessment-layout"><div><Eyebrow>YOUR READINESS CHECK</Eyebrow><h2>A small moment of clarity can change what comes next.</h2><p>Choose the answers that feel most true today. This is a private reflection tool - it is not a test, and it does not define your potential.</p><div className="assessment-trust"><ShieldCheck size={18} /><span>Your answers stay in this browser and are not submitted or saved.</span></div></div><ReadinessAssessment /></div>
+        <div className="assessment-layout"><div><Eyebrow>YOUR READINESS CHECK</Eyebrow><h2>A small moment of clarity can change what comes next.</h2><p>Choose the answers that feel most true today. Your score helps identify a practical next step and, with your consent, can be saved for follow-up.</p><div className="assessment-trust"><ShieldCheck size={18} /><span>Your information is protected and only used for relevant next steps.</span></div></div><ReadinessAssessment /></div>
       </section>
       <section className="section section-muted" id="sample-report">
-        <div className="container sample-report"><div><Eyebrow>YOUR PERSONAL SNAPSHOT</Eyebrow><h2>A useful next step, not another score to chase.</h2><p>Your results connect your answers to a few practical focus areas, so you can put your energy where it will help most.</p><Link className="text-link" href="/contact">Talk through your results <ArrowRight size={16} /></Link></div><div className="report-card"><div className="report-header"><span>READINESS SNAPSHOT</span><span className="report-chip">SAMPLE</span></div><div className="report-score"><strong>68</strong><span>/ 100<br />Growing foundations</span></div><div className="report-bars">{[["Business clarity", 73], ["Financial confidence", 55], ["Sustainable systems", 68], ["Founder support", 76]].map(([label, amount]) => <div className="report-bar" key={label}><div><span>{label}</span><strong>{amount}%</strong></div><span className="report-track"><i style={{ width: `${amount}%` }} /></span></div>)}</div></div></div>
+        <div className="container sample-report"><div><Eyebrow>YOUR PERSONAL SNAPSHOT</Eyebrow><h2>A useful next step, not another score to chase.</h2><p>Your results connect your answers to a few practical focus areas, so you can put your energy where it will help most.</p><Link className="text-link" href="/contact">Talk through your results <ArrowRight size={16} /></Link></div><div className="report-card"><div className="report-header"><span>READINESS SNAPSHOT</span><span className="report-chip">SAMPLE</span></div><div className="report-score"><strong>68</strong><span>/ 110<br />Growing foundations</span></div><div className="report-bars">{[["Business clarity", 73], ["Financial confidence", 55], ["Sustainable systems", 68], ["Founder support", 76]].map(([label, amount]) => <div className="report-bar" key={label}><div><span>{label}</span><strong>{amount}%</strong></div><span className="report-track"><i style={{ width: `${amount}%` }} /></span></div>)}</div></div></div>
       </section>
     </>
   );

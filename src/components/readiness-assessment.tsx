@@ -1,115 +1,225 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { trackGaEvent } from "@/lib/analytics";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 
 const questions = [
-  { prompt: "How clearly can you describe the problem your business solves?", answers: ["I'm still figuring out the problem.", "I have a good sense, but it needs focus.", "I know exactly who I help and how."] },
-  { prompt: "How well do you understand the people you want to serve?", answers: ["I have not spoken to potential customers yet.", "I've had a few conversations and have some early insight.", "I regularly learn from customers and use their feedback."] },
-  { prompt: "How confident are you in your offer and pricing?", answers: ["I haven't decided what to offer or charge.", "I have a starting offer and am testing my pricing.", "My offer is clear and my pricing supports my goals."] },
-  { prompt: "How well do you know the money your business needs?", answers: ["I haven't worked out costs or revenue targets yet.", "I have a rough budget and a few assumptions.", "I track cash flow, costs, and the numbers that guide decisions."] },
-  { prompt: "How consistently do you make time to work on the business?", answers: ["I fit it in whenever I can.", "I have some dedicated time, but it varies.", "I protect regular time for focused business-building."] },
-  { prompt: "How ready are you to talk about what you do and find customers?", answers: ["I feel unsure about where or how to start.", "I am trying a few ways to reach people.", "I have a clear, repeatable way to attract and serve customers."] },
-  { prompt: "How manageable are your current systems and workload?", answers: ["Most things depend on me remembering to do them.", "Some routines are in place, but things still feel scattered.", "I have simple systems that keep important work moving."] },
-  { prompt: "How supported do you feel as you build this business?", answers: ["I am doing it mostly alone and could use guidance.", "I have a few people I can turn to.", "I have a trusted support system and useful accountability."] },
-  { prompt: "How sustainable does your current plan feel for your life?", answers: ["It feels like I would need to sacrifice too much.", "It could work with a few changes and clearer boundaries.", "My plan accounts for my time, energy, and responsibilities."] },
-  { prompt: "How prepared are you to adapt when your first plan needs to change?", answers: ["I am worried about getting it wrong.", "I expect to learn as I go, but want a little structure.", "I am comfortable testing, learning, and adjusting my approach."] },
+  "I have ideas about what I want to create, learn, or build - whether it is a project, skill, or side hustle.",
+  "I believe I can grow my skills or hustle without burning out or sacrificing my well-being.",
+  "I know what motivates me and can use that purpose to stay focused.",
+  "I trust myself to take action, learn as I go, and improve over time.",
+  "I feel comfortable asking for help, support, or mentorship when I need it.",
+  "I set aside time for the project, job, skill, or hustle that matters to me.",
+  "I can explain my idea or what I am working on in a clear, simple way.",
+  "I check my progress using goals, lists, or simple tracking.",
+  "I use basic tools or routines to stay organized.",
+  "I know which actions move me forward and take small steps each week.",
+  "I am open to exploring new opportunities, projects, skills, or side hustles.",
 ];
 
-const answerScores = [0, 1, 2];
-
-function getResult(score: number) {
-  if (score <= 7) return { title: "Start with strong foundations", text: "You have a vision worth exploring. Give yourself permission to start small, get curious about your customers, and build one useful foundation at a time.", focus: "Clarity, customer discovery, and a simple first offer" };
-  if (score <= 14) return { title: "Turn your momentum into a plan", text: "You have good early momentum. The next step is to connect the pieces - your offer, finances, and time - into a focused plan you can keep building on.", focus: "Offer design, financial habits, and repeatable routines" };
-  return { title: "Build for sustainable growth", text: "You have a strong base to build on. Focus on the systems, boundaries, and support that help your business grow without making your life smaller.", focus: "Healthy systems, sustainable growth, and support" };
+function getCategory(score: number) {
+  if (score <= 54) return { title: "Curious Starter", className: "curious", text: "You have useful ideas and a starting point. Build clarity by learning, testing one simple idea, and choosing a small first step." };
+  if (score <= 93) return { title: "Motivated Mover", className: "mover", text: "You have momentum and enough structure to keep moving. Turn your ideas into a focused plan, repeatable actions, and measurable progress." };
+  return { title: "Smart Hustler", className: "hustler", text: "You have a strong foundation. Focus on sustainable systems, clear offers, strong customer relationships, and support that protects your capacity." };
 }
 
-export function ReadinessAssessment() {
+export function ReadinessAssessment({ modal = false }: { modal?: boolean }) {
   const [step, setStep] = useState(-1);
-  const [answers, setAnswers] = useState<number[]>(Array(questions.length).fill(-1));
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [answers, setAnswers] = useState<number[]>(Array(11).fill(5));
   const [complete, setComplete] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [challengeVersion, setChallengeVersion] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [consent, setConsent] = useState(false);
 
-  function restart() {
-    setStep(-1);
-    setAnswers(Array(questions.length).fill(-1));
-    setComplete(false);
-    setTurnstileToken("");
-    setIsSubmitted(false);
-    setSubmitError("");
-  }
+  const score = answers.reduce((total, answer) => total + answer, 0);
+  const category = getCategory(score);
+  const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
-  async function submitResult() {
-    if (!turnstileToken || isSubmitting || isSubmitted) return;
-    setIsSubmitting(true);
+  async function submitAssessment() {
+    if (!name.trim() || !email.trim() || !consent || !turnstileToken || submitting) return false;
+    setSubmitting(true);
     setSubmitError("");
-    const score = answers.reduce((total, answer) => total + answerScores[answer], 0);
+    const answerMap = Object.fromEntries(questions.map((_, index) => [`q${index + 1}`, answers[index]]));
+    const formData = {
+      firstName: name.trim(),
+      email: email.trim(),
+      score,
+      category: category.title,
+      timestamp: new Date().toISOString(),
+      source: "SriiiConsulting Website",
+      ...answerMap,
+    };
+    try {
+      window.localStorage.setItem(`formBackup_${Date.now()}`, JSON.stringify(formData));
+    } catch {
+      // Submission should continue even if browser storage is unavailable.
+    }
     try {
       const response = await fetch("/api/assessment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ completed: true, score, cfTurnstileResponse: turnstileToken }),
+        body: JSON.stringify({
+          completed: true,
+          name: name.trim(),
+          email: email.trim(),
+          score,
+          category: category.title,
+          answers: answerMap,
+          consent,
+          cfTurnstileResponse: turnstileToken,
+        }),
       });
-      if (!response.ok) {
-        const result = await response.json() as { error?: string };
-        throw new Error(result.error || "We couldn't record your anonymous completion.");
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error || "We could not save your readiness check.");
+      setSubmitted(true);
+      try {
+        window.localStorage.setItem("lastSubmission", JSON.stringify({ ...formData, saved: true, time: new Date().toISOString() }));
+      } catch {
+        // Submission has already reached the CRM.
       }
-      trackGaEvent("assessment_completed", { score });
-      trackGaEvent("assessment_complete", { score });
-      setIsSubmitted(true);
+      trackGaEvent("assessment_completed", { score, category: category.title });
+      return true;
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : "We couldn't record your anonymous completion.");
+      setSubmitError(error instanceof Error ? error.message : "We could not save your readiness check.");
       setTurnstileToken("");
       setChallengeVersion((version) => version + 1);
+      return false;
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   }
 
+  function reset() {
+    setStep(-1);
+    setName("");
+    setEmail("");
+    setAnswers(Array(11).fill(5));
+    setComplete(false);
+    setSubmitted(false);
+    setSubmitError("");
+    setConsent(false);
+  }
+
   if (complete) {
-    const score = answers.reduce((total, answer) => total + answerScores[answer], 0);
-    const result = getResult(score);
-    return <div className="assessment-result">
-      <span className="result-check"><Check size={25} /></span>
-      <span className="eyebrow">YOUR READINESS SNAPSHOT</span>
-      <h2>{result.title}</h2><p>{result.text}</p>
-      <div className="result-focus"><strong>Your next focus</strong><span>{result.focus}</span></div>
-      {!isSubmitted && <div className="assessment-submit">
-        <p>Your answers stay in your browser. You can optionally share an anonymous completion event to help us understand assessment usage.</p>
-        <TurnstileWidget key={challengeVersion} action="assessment" onToken={setTurnstileToken} />
-        {submitError && <p className="form-error" role="alert">{submitError}</p>}
-        <button className="button" type="button" disabled={!turnstileToken || isSubmitting} onClick={submitResult}>
-          {isSubmitting ? "Submitting..." : "Share Anonymous Completion"}
-        </button>
-      </div>}
-      {isSubmitted && <p className="newsletter-status" role="status">Anonymous completion recorded. Your answers were not saved.</p>}
-      <div className="button-row"><a href="/contact" className="button">Talk it through <ArrowRight size={16} /></a><button type="button" className="button button-outline" onClick={restart}><RotateCcw size={15} /> Retake assessment</button></div>
-      <p className="result-note">Your answers are not stored. This snapshot is a starting point, not a measure of your potential.</p>
-    </div>;
+    return (
+      <div className="hustle-result">
+        <span className="eyebrow">YOUR RESULTS ARE IN</span>
+        <h2>{category.title}</h2>
+        <div className="hustle-score" aria-label={`Score ${score} out of 110`}>{score}<span>/ 110</span></div>
+        <p>{category.text}</p>
+        <div className="hustle-result-message">
+          <p><strong>Resources and coaching opportunities</strong></p>
+          <p>Based on your score, use the next-step options below to help you level up your hustle.</p>
+        </div>
+        <div className="hustle-actions">
+          {score <= 93 ? (
+            <>
+              <a className="button" href="/accelerator">Take the Accelerator <ArrowRight size={16} /></a>
+              <a className="button button-outline" href="/resources">Visit Resources</a>
+            </>
+          ) : (
+            <>
+              <a className="button" href="/accelerator">Take the Accelerator <ArrowRight size={16} /></a>
+              <a className="button button-outline" href="/resources">Visit Resources</a>
+              <a className="button" href="/booking">Book a Consultation <ArrowRight size={16} /></a>
+            </>
+          )}
+        </div>
+        {submitted ? (
+          <p className="hustle-status" role="status"><Check size={16} /> Your result was saved and added to the SriiiConsulting follow-up system.</p>
+        ) : submitting ? (
+          <p className="hustle-status" role="status">Saving your result...</p>
+        ) : submitError ? (
+          <div className="hustle-save-retry">
+            <p className="form-error" role="alert">{submitError}</p>
+            <TurnstileWidget key={challengeVersion} action="assessment" onToken={setTurnstileToken} />
+            <button type="button" className="button" disabled={!turnstileToken} onClick={submitAssessment}>Retry saving my result</button>
+          </div>
+        ) : (
+          <p className="hustle-status">Your result is shown above. We are saving it to SriiiConsulting&apos;s follow-up system.</p>
+        )}
+        <button type="button" className="button button-outline hustle-reset" onClick={reset}><RotateCcw size={15} /> Retake the check</button>
+      </div>
+    );
   }
 
-  if (step === -1) {
-    return <div className="assessment-intro">
-      <span className="eyebrow">10-MINUTE SELF-DISCOVERY TOOL</span>
-      <h2>Get a clearer picture of your next move.</h2>
-      <p>Answer 10 practical questions about your business foundations. There are no wrong answers, and your responses stay right here in your browser.</p>
-      <ul className="check-list"><li><Check size={16} />A quick snapshot across four business pillars</li><li><Check size={16} />A practical next step based on your answers</li><li><Check size={16} />No account or email required</li></ul>
-      <button className="button" type="button" onClick={() => { trackGaEvent("assessment_started", { page_source: "/assessment" }); setStep(0); }}>Start the Assessment <ArrowRight size={16} /></button>
-    </div>;
-  }
-
-  const question = questions[step];
-  return <div className="assessment-question">
-    <div className="assessment-progress"><span>QUESTION {step + 1} OF {questions.length}</span><span>{Math.round(((step + 1) / questions.length) * 100)}%</span></div>
-    <div className="progress-track"><span style={{ width: `${((step + 1) / questions.length) * 100}%` }} /></div>
-    <h2>{question.prompt}</h2>
-    <div className="answer-list">{question.answers.map((answer, index) => <label className={`answer-option${answers[step] === index ? " selected" : ""}`} key={answer}><input type="radio" name={`question-${step}`} checked={answers[step] === index} onChange={() => setAnswers((current) => current.map((value, i) => i === step ? index : value))} /><span className="answer-dot" /><span>{answer}</span></label>)}</div>
-    <div className="assessment-actions"><button className="button button-outline" type="button" onClick={() => setStep(step - 1)} disabled={step === 0}><ArrowLeft size={16} /> Back</button><button className="button" type="button" disabled={answers[step] < 0} onClick={() => step === questions.length - 1 ? setComplete(true) : setStep(step + 1)}>{step === questions.length - 1 ? "See my snapshot" : "Next question"} <ArrowRight size={16} /></button></div>
-  </div>;
+  return (
+    <div className={`hustle-assessment${modal ? " hustle-assessment-modal" : ""}`}>
+      {step === -1 ? (
+        <div className="assessment-intro hustle-intro">
+          <span className="eyebrow">SMART HUSTLER ASSESSMENT</span>
+          <h2>Discover your entrepreneurial readiness.</h2>
+          <p>Answer 11 quick questions, one at a time. It takes about 2 minutes.</p>
+          <div className="hustle-personal">
+            <label>Full name<input value={name} onChange={(event) => setName(event.target.value)} required maxLength={160} placeholder="Enter your full name" /></label>
+            <label>Email address<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} placeholder="you@example.com" /></label>
+            <label className="consent-row"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /> I agree to be contacted about relevant resources and next steps.</label>
+          </div>
+          <button
+            type="button"
+            className="button hustle-submit"
+            disabled={!name.trim() || !emailIsValid || !consent}
+            onClick={() => {
+              trackGaEvent("assessment_started", { page_source: "/assessment" });
+              setStep(0);
+            }}
+          >
+            Start the Assessment <ArrowRight size={16} />
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="hustle-assessment-header">
+            <span className="eyebrow">SMART HUSTLER ASSESSMENT</span>
+            <h2>Question {step + 1} of {questions.length}</h2>
+            <p>Choose the number that feels most true for you.</p>
+          </div>
+          <div className="hustle-progress" aria-label={`Question ${step + 1} of ${questions.length}`}>
+            <span style={{ width: `${((step + 1) / questions.length) * 100}%` }} />
+          </div>
+          <div className="hustle-progress-labels"><span>Question {step + 1}</span><span>{Math.round(((step + 1) / questions.length) * 100)}% complete</span></div>
+          <div className="hustle-questions">
+            <div className="hustle-question" key={questions[step]}>
+              <div className="hustle-question-top"><span>{step + 1}</span><strong>{questions[step]}</strong></div>
+              <div className="hustle-range-label"><span>Not really</span><b>{answers[step]}</b><span>Absolutely</span></div>
+              <input
+                type="range"
+                min="1"
+                max="10"
+                value={answers[step]}
+                onChange={(event) => setAnswers((current) => current.map((answer, answerIndex) => answerIndex === step ? Number(event.target.value) : answer))}
+                aria-label={questions[step]}
+              />
+            </div>
+          </div>
+          {step === questions.length - 1 && <TurnstileWidget key={challengeVersion} action="assessment" onToken={setTurnstileToken} />}
+          {submitError && <p className="form-error" role="alert">{submitError}</p>}
+          <div className="assessment-actions hustle-step-actions">
+            <button type="button" className="button button-outline" disabled={step === 0} onClick={() => setStep((current) => current - 1)}>
+              Back
+            </button>
+            {step < questions.length - 1 ? (
+              <button type="button" className="button" onClick={() => setStep((current) => current + 1)}>
+                Next Question <ArrowRight size={16} />
+              </button>
+            ) : (
+              <button type="button" className="button" disabled={!turnstileToken || submitting} onClick={async () => {
+                setComplete(true);
+                await submitAssessment();
+              }}>
+                {submitting ? "Saving..." : "Get My Smart Hustler Score"} <ArrowRight size={16} />
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
 }

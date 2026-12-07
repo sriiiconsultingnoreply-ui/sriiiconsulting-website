@@ -107,8 +107,8 @@ $featured_resources_static = array(
         'author' => 'SriiiConsulting',
         'description' => 'Are you aligned or just busy? Reflect on your habits, structure, and mindset — and get a personalized Hustler Score to help you grow without burnout.',
         'cta' => 'Take the Free Assessment',
-        'link' => 'https://smart-hustler.vercel.app',
-        'external' => true,
+        'link' => '/assessment',
+        'external' => false,
         'image' => $kh_img3,
         'filter' => 'template',
     ),
@@ -193,7 +193,7 @@ $featured_resources_static = array(
                 </article>
                 <article class="kh-card is-featured resource-card" data-type="template">
                     <div class="kh-card__image"><img src="/assets/images/knowledge-hub/Screenshot%202025-11-04%20143533.png" alt="Smart Hustler Assessment" loading="lazy" decoding="async"></div>
-                    <div class="kh-card__body"><div class="kh-card__meta"><span class="kh-pill">Interactive Tool</span><span class="kh-meta-author">SriiiConsulting</span></div><h3 class="kh-card__title">Smart Hustler Assessment</h3><p class="kh-card__description">Are you aligned or just busy? Reflect on your habits, structure, and mindset - and get a personalized Hustler Score to help you grow without burnout.</p><a href="https://smart-hustler.vercel.app" target="_blank" rel="noopener noreferrer" class="kh-cta-btn" style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: transparent; border: 2px solid var(--primary-color); color: var(--primary-color); padding: 0.75rem 1.5rem; border-radius: 50px; font-weight: 600; font-size: 1rem; text-decoration: none; transition: all 0.3s ease; cursor: pointer;">Take the Free Assessment <span aria-hidden="true">→</span></a></div>
+                    <div class="kh-card__body"><div class="kh-card__meta"><span class="kh-pill">Interactive Tool</span><span class="kh-meta-author">SriiiConsulting</span></div><h3 class="kh-card__title">Smart Hustler Assessment</h3><p class="kh-card__description">Are you aligned or just busy? Reflect on your habits, structure, and mindset - and get a personalized Hustler Score to help you grow without burnout.</p><a href="/assessment" class="kh-cta-btn" style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: transparent; border: 2px solid var(--primary-color); color: var(--primary-color); padding: 0.75rem 1.5rem; border-radius: 50px; font-weight: 600; font-size: 1rem; text-decoration: none; transition: all 0.3s ease; cursor: pointer;">Take the Free Assessment <span aria-hidden="true">→</span></a></div>
                 </article>
                 <article class="kh-card is-featured resource-card" data-type="grant">
                     <div class="kh-card__image"><img src="https://images.unsplash.com/photo-1573164574511-73c773193279?auto=format&fit=crop&w=1200&q=80" alt="Grant Strategy One-Pager" loading="lazy" decoding="async"></div>
