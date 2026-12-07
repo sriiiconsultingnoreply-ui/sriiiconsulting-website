@@ -20,7 +20,7 @@ export default function AboutPage() {
       <section className="section section-muted">
         <div className="container story-strip founder-strip">
           <Photo src="/assets/images/sam.jpg" alt="Sam Reed, SriiiConsulting business coach" />
-          <div><Eyebrow>OUR STORY</Eyebrow><h2>Success is not about working harder.</h2><p>We believe success isn&apos;t about working harder—it&apos;s about working smarter. Our mission is to provide you with the tools, knowledge, and support you need to scale your business while maintaining work-life balance.</p></div>
+          <div><Eyebrow>OUR STORY</Eyebrow><h2>Success is not about working harder.</h2><p>We believe success isn&apos;t about working harder, it&apos;s about working smarter. Our mission is to provide you with the tools, knowledge, and support you need to scale your business while maintaining work-life balance.</p></div>
         </div>
       </section>
       <section className="section container">
@@ -32,7 +32,7 @@ export default function AboutPage() {
         </div>
       </section>
       <section className="section section-muted">
-        <div className="container"><SectionHeading eyebrow="WHAT WE OFFER" title="Support for where you are—and where you&apos;re going." centered /><div className="card-grid three"><FeatureCard icon={Lightbulb} title="Personalized Coaching">One-on-one mentoring tailored to your unique business challenges.</FeatureCard><FeatureCard icon={ShieldCheck} title="Comprehensive Training">Structured courses covering business fundamentals, marketing, operations, and growth.</FeatureCard><FeatureCard icon={Heart} title="Knowledge Hub Resources">Articles, guides, toolkits, and templates to accelerate your business journey.</FeatureCard></div></div>
+        <div className="container"><SectionHeading eyebrow="WHAT WE OFFER" title="Support for where you are, and where you&apos;re going." centered /><div className="card-grid three"><FeatureCard icon={Lightbulb} title="Personalized Coaching">One-on-one mentoring tailored to your unique business challenges.</FeatureCard><FeatureCard icon={ShieldCheck} title="Comprehensive Training">Structured courses covering business fundamentals, marketing, operations, and growth.</FeatureCard><FeatureCard icon={Heart} title="Knowledge Hub Resources">Articles, guides, toolkits, and templates to accelerate your business journey.</FeatureCard></div></div>
       </section>
       <section className="container section-bottom"><CtaBanner title="Ready to get started?" text="Whether you are just starting or looking to scale, we are here to help." buttonLabel="Get In Touch" href="/contact" /></section>
     </>

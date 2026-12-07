@@ -25,7 +25,7 @@ export default function ContactPage() {
             <p>Our team typically responds within one business day. Choose the method that works best for you.</p>
             <div className="contact-card"><span className="icon-bubble"><Mail size={20} /></span><div><h3>Email us</h3><p>For general inquiries and coaching details.</p><a href="mailto:coach.reed@sriiiconsulting.org">coach.reed@sriiiconsulting.org</a></div></div>
             <div className="contact-card"><span className="icon-bubble"><CalendarDays size={20} /></span><div><h3>Book a call</h3><p>Request a discovery or coaching session.</p><a href="/booking">Book a Session</a></div></div>
-            <div className="contact-card"><span className="icon-bubble"><MapPin size={20} /></span><div><h3>Location</h3><p>Remote-first coaching, based in London.</p><strong>United Kingdom / Remote</strong></div></div>
+            <div className="contact-card"><span className="icon-bubble"><MapPin size={20} /></span><div><h3>Location</h3><p>Remote-first coaching, based in USA.</p><strong>United States / Philadelphia</strong></div></div>
           </div>
           <ContactForm />
         </div>

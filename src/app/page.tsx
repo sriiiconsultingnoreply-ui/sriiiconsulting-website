@@ -21,7 +21,7 @@ export default function HomePage() {
         <div className="hero-copy">
           <Eyebrow>WORK SMARTER. BUILD STRONGER.</Eyebrow>
           <h1>Turn purpose into <span>momentum.</span></h1>
-          <p>SriiiConsulting helps founders turn vision into practical systems, clear decisions and sustainable growth—without sacrificing the life they are building for.</p>
+          <p>SriiiConsulting helps founders turn vision into practical systems, clear decisions and sustainable growth, without sacrificing the life they are building for.</p>
           <div className="button-row">
             <Link className="button" href="/booking">Book a Coaching Session <ArrowRight size={17} /></Link>
             <Link className="button button-outline" href="/assessment">Take the Readiness Check</Link>
