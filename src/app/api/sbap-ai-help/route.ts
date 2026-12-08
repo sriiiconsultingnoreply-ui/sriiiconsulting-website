@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { formatCoachReply } from "@/lib/coach-reply";
+import { coachFallbackForField, formatCoachReply } from "@/lib/coach-reply";
 import { checkPublicRateLimit } from "@/lib/rate-limit";
 
 const allowedFields = new Set([
@@ -16,6 +16,7 @@ const allowedFields = new Set([
   "smarterGoal",
   "general",
 ]);
+const fallbackModel = "openai/gpt-oss-20b";
 
 function getClientKey(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
@@ -56,12 +57,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const requestCompletion = (completionModel: string) => fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(15_000),
       body: JSON.stringify({
-        model,
+        model: completionModel,
         temperature: 0.65,
         max_tokens: 300,
         messages: [
@@ -76,14 +77,31 @@ export async function POST(request: Request) {
         ],
       }),
     });
+    let response = await requestCompletion(model);
+    if (!response.ok && response.status === 404 && model !== fallbackModel) {
+      const providerError = await response.json() as { error?: { code?: string } };
+      if (providerError.error?.code === "model_not_found") {
+        console.warn("Configured Coach Sam model is unavailable; retrying with the fallback model.");
+        response = await requestCompletion(fallbackModel);
+      }
+    }
     if (!response.ok) {
       console.error("Coach Sam AI provider returned an error:", response.status);
       return NextResponse.json({ error: "Coach Sam couldn’t prepare a suggestion right now. Your draft is unchanged; please try again." }, { status: 502 });
     }
-    const json = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
-    const suggestion = json.choices?.[0]?.message?.content?.trim();
+    const json = await response.json() as {
+      choices?: Array<{ finish_reason?: string; message?: { content?: string } }>;
+    };
+    const choice = json.choices?.[0];
+    const suggestion = choice?.message?.content?.trim();
     if (!suggestion) {
-      return NextResponse.json({ error: "Coach Sam returned an empty suggestion. Please try again." }, { status: 502 });
+      console.warn("Coach Sam AI provider returned an empty completion.", {
+        finishReason: choice?.finish_reason || "not provided",
+      });
+      return NextResponse.json({
+        success: true,
+        data: { suggestion: coachFallbackForField(body.field) },
+      });
     }
     return NextResponse.json({ success: true, data: { suggestion: formatCoachReply(suggestion) } });
   } catch (error) {
