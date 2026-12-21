@@ -24,7 +24,7 @@ export function SiteHeader() {
       <div className="nav-wrap">
         <Link className="brand" href="/" aria-label="SriiiConsulting home" onClick={() => setMenuOpen(false)}>
           <Image src="/assets/images/logo.png" alt="" width={42} height={42} className="brand-logo" priority />
-          <span className="brand-identity"><span className="brand-name">Sriii<span>Consulting</span></span><span className="brand-slogan">Work smarter. Not harder.</span></span>
+          <span className="brand-identity"><span className="brand-name">Sriii<span>Consulting™</span></span><span className="brand-slogan">Work Smarter, Not Harder</span></span>
         </Link>
         <button
           aria-expanded={menuOpen}

@@ -48,9 +48,12 @@ export function SiteFooter() {
         <div className="footer-brand">
           <Link className="brand brand-light" href="/">
             <Image src="/assets/images/logo.png" alt="" width={42} height={42} className="brand-logo" />
-            <span className="brand-name">Sriii<span>Consulting</span></span>
+            <span className="brand-identity">
+              <span className="brand-name">Sriii<span>Consulting™</span></span>
+              <span className="brand-slogan">Work Smarter, Not Harder</span>
+            </span>
           </Link>
-          <p>Build a business that works for your life - and a legacy that matters.</p>
+          <p>Build a business that works for your life.</p>
           <div className="social-links">
             <a href="https://www.linkedin.com/in/sriiiconsulting/" aria-label="LinkedIn"><Linkedin size={18} /></a>
             <a href="https://www.instagram.com/srii2000/" aria-label="Instagram"><Instagram size={18} /></a>

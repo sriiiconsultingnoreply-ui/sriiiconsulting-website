@@ -15,6 +15,7 @@ export default function ShortyBusinessActionPlanPage() {
         <span className="sbap-kicker">Business Planning Tool</span>
         <h1>Build Your Shorty Business Action Plan</h1>
         <p>A no-fluff tool to map your business goals, income targets, and next actions so you can build with clarity, not chaos.</p>
+        <p className="sbap-digital-disclosure"><strong>Digital planning assistant:</strong> Coach Sam is an AI-assisted digital assistant. Suggestions support SriiiConsulting&apos;s planning methodology and may require your review; they are not a substitute for professional, legal, financial, or business advice.</p>
       </section>
       <ShortyActionPlanChat />
     </section>

@@ -43,7 +43,7 @@ export function ShortyActionPlanChat() {
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<Record<string, string>>({});
   const [chat, setChat] = useState<ChatMessage[]>([
-    { role: "coach", text: "Hi, I’m Coach Sam. Let’s build your plan one practical step at a time." },
+    { role: "coach", text: "Hi, I’m Coach Sam, your SriiiConsulting digital planning assistant. Let’s build your plan one practical step at a time." },
   ]);
   const [coachLoading, setCoachLoading] = useState(false);
   const [coachError, setCoachError] = useState("");
@@ -190,7 +190,7 @@ export function ShortyActionPlanChat() {
     setSubmissionStatus("");
     setTurnstileToken("");
     setChallengeVersion((version) => version + 1);
-    setChat([{ role: "coach", text: "Hi, I’m Coach Sam. Let’s build your plan one practical step at a time." }]);
+    setChat([{ role: "coach", text: "Hi, I’m Coach Sam, your SriiiConsulting digital planning assistant. Let’s build your plan one practical step at a time." }]);
   }
 
   if (complete) {
@@ -240,7 +240,7 @@ export function ShortyActionPlanChat() {
       <div className="sbap-progress"><span>Step {step + 1} of {fields.length}</span><div><i style={{ width: `${((step + 1) / fields.length) * 100}%` }} /></div></div>
       <div className="sbap-chat-grid">
         <div className="sbap-chat">
-          <div className="sbap-chat-header"><span><Bot size={18} /> Coach Sam</span><small>Practical planning assistant</small></div>
+          <div className="sbap-chat-header"><span><Bot size={18} /> Coach Sam</span><small>AI-assisted digital planning assistant</small></div>
           <div className="sbap-chat-messages" aria-live="polite">
             {chat.map((message, index) => (
               <div className={`sbap-message ${message.role}`} key={`${message.role}-${index}`}>

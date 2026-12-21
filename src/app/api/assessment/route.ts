@@ -8,6 +8,51 @@ import { verifyTurnstile } from "@/lib/turnstile";
 export const runtime = "nodejs";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const LEGACY_ASSESSMENT_SHEET_URL = "https://smart-hustler-2.onrender.com/api/submit";
+
+function getLegacySheetParams(name: string, email: string, score: number, category: string, answers: Record<string, number>) {
+  const params = new URLSearchParams({
+    firstName: name,
+    email,
+    score: String(score),
+    category,
+    timestamp: new Date().toISOString(),
+    source: "Brothers_Code_Expo",
+  });
+  for (let index = 1; index <= 11; index++) {
+    params.append(`q${index}`, String(answers[`q${index}`]));
+  }
+  return params;
+}
+
+async function syncLegacyAssessmentSheet(url: string, name: string, email: string, score: number, category: string, answers: Record<string, number>) {
+  const params = getLegacySheetParams(name, email, score, category, answers);
+  const postResponse = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    signal: AbortSignal.timeout(10_000),
+    body: params.toString(),
+  });
+  if (postResponse.ok) {
+    try {
+      const result = JSON.parse(await postResponse.text()) as { success?: boolean };
+      if (result.success === false) {
+        const getResponse = await fetch(`${url}?${params.toString()}`, {
+          signal: AbortSignal.timeout(10_000),
+        });
+        return getResponse.ok;
+      }
+    } catch {
+      return true;
+    }
+    return true;
+  }
+
+  const getResponse = await fetch(`${url}?${params.toString()}`, {
+    signal: AbortSignal.timeout(10_000),
+  });
+  return getResponse.ok;
+}
 
 function getClientKey(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
@@ -89,30 +134,39 @@ export async function POST(request: Request) {
   }
 
   let sheetSync: "synced" | "failed" | "not_configured" = "not_configured";
-  const sheetWebhook = process.env.ASSESSMENT_SHEET_WEBHOOK_URL;
+  const sheetWebhook = process.env.ASSESSMENT_SHEET_WEBHOOK_URL || LEGACY_ASSESSMENT_SHEET_URL;
   if (sheetWebhook) {
     try {
-      const sheetResponse = await fetch(sheetWebhook, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(10_000),
-        body: JSON.stringify({
-          timestamp: new Date().toISOString(),
-          source: "SriiiConsulting Website",
-          leadId: result.leadId,
-          name,
-          email,
-          score,
-          category: category.title,
-          answers,
-          consent: true,
-        }),
-      });
-      if (sheetResponse.ok) {
-        sheetSync = "synced";
+      if (sheetWebhook === LEGACY_ASSESSMENT_SHEET_URL) {
+        sheetSync = await syncLegacyAssessmentSheet(sheetWebhook, name, email, score, category.title, answers)
+          ? "synced"
+          : "failed";
+        if (sheetSync === "failed") {
+          console.error("Legacy assessment spreadsheet sync failed.");
+        }
       } else {
-        sheetSync = "failed";
-        console.error("Assessment spreadsheet returned a non-success status:", sheetResponse.status);
+        const sheetResponse = await fetch(sheetWebhook, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(10_000),
+          body: JSON.stringify({
+            timestamp: new Date().toISOString(),
+            source: "SriiiConsulting Website",
+            leadId: result.leadId,
+            name,
+            email,
+            score,
+            category: category.title,
+            answers,
+            consent: true,
+          }),
+        });
+        if (sheetResponse.ok) {
+          sheetSync = "synced";
+        } else {
+          sheetSync = "failed";
+          console.error("Assessment spreadsheet returned a non-success status:", sheetResponse.status);
+        }
       }
     } catch (error) {
       sheetSync = "failed";

@@ -56,7 +56,7 @@ export function ContactForm() {
       </div>
       <label>Email address<input name="email" type="email" autoComplete="email" placeholder="jane.smith@example.com" required maxLength={254} /></label>
       <fieldset><legend>Interest area</legend><div className="interest-grid">
-        {["Business Coaching", "Side Hustle Accelerator", "Strategic Partnership", "General Inquiry"].map((item) => <label className="interest-option" key={item}><input type="radio" name="interest" value={item} required /><span>{item}</span></label>)}
+        {["Business Coaching", "Hosting & Hospitality Coaching", "Side Hustle Accelerator", "Hustle Readiness Check", "Shorty Business Action Plan", "Institutional Partnership", "General Inquiry"].map((item) => <label className="interest-option" key={item}><input type="radio" name="interest" value={item} required /><span>{item}</span></label>)}
       </div></fieldset>
       <label>Message<textarea name="message" rows={5} placeholder="Tell us a bit about your business or goals..." required maxLength={3000} /></label>
       <input className="honeypot" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
