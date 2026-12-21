@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight, BarChart3, Compass, Heart, Layers3, UsersRound } from "lucide-react";
-import { CtaBanner, Eyebrow, FeatureCard, Photo, SectionHeading } from "@/components/ui";
+import { CtaBanner, Eyebrow, FeatureCard, HeroStats, Photo, SectionHeading } from "@/components/ui";
 import { CtaLink } from "@/components/cta-link";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -20,6 +20,11 @@ export default function BusinessCoachingPage() {
           <h1>Build a business that can <span>grow with you.</span></h1>
           <p>One-to-one coaching for purpose-driven founders who want a clearer strategy, stronger systems, and room to lead without losing themselves.</p>
           <div className="button-row"><CtaLink className="button" ctaId="book_free_discovery_call" sourcePage="business_coaching_hero">Request a Discovery Call <ArrowRight size={17} /></CtaLink><a className="button button-outline" href="#approach">Explore the approach</a></div>
+          <HeroStats stats={[
+            { value: "1:1", label: "personal coaching" },
+            { value: "20+", label: "years of experience" },
+            { value: "Remote", label: "coaching wherever you are" },
+          ]} />
         </div>
         <Photo className="hero-photo" src="/assets/images/reed.JPG" alt="SriiiConsulting business coaching session" priority />
       </section>

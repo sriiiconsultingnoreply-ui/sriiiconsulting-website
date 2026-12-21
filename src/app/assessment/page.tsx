@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Clock3, ShieldCheck, Sparkles } from "lucide-react";
 import { ReadinessAssessment } from "@/components/readiness-assessment";
-import { Eyebrow, FeatureCard, Photo, SectionHeading } from "@/components/ui";
+import { Eyebrow, FeatureCard, HeroStats, Photo, SectionHeading } from "@/components/ui";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -22,7 +22,11 @@ export default function AssessmentPage() {
           <p>Scaling a business requires more than long hours. It takes a strategic mindset and sustainable systems. This assessment helps you reflect on your readiness in about 2 minutes.</p>
           <p><strong>This check is for self-reflection, not a validated diagnostic or professional determination.</strong></p>
           <div className="button-row"><a className="button" href="#readiness-check">Take the Smarter Hustle Readiness Check <ArrowRight size={17} /></a><a className="button button-outline" href="#sample-report">View Sample Report</a></div>
-          <div className="assessment-stats"><span><strong>11</strong> questions</span><span><strong>~2 min</strong> to complete</span><span><strong>Private</strong> and secure</span></div>
+          <HeroStats stats={[
+            { value: "11", label: "questions" },
+            { value: "~2 min", label: "to complete" },
+            { value: "Private", label: "and consent-led" },
+          ]} />
         </div>
         <div className="hero-visual">
           <Photo className="hero-photo assessment-photo" src="/assets/images/sam.jpg" alt="A SriiiConsulting business coaching portrait" priority />

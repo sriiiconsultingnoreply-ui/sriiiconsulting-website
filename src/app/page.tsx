@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Compass, Lightbulb, UsersRound } from "lucide-react";
-import { CtaBanner, Eyebrow, FeatureCard, Photo, SectionHeading } from "@/components/ui";
+import { ArrowRight, ArrowUpRight, Compass, GraduationCap, Lightbulb, Network, UsersRound } from "lucide-react";
+import { CtaBanner, Eyebrow, FeatureCard, HeroStats, Photo, SectionHeading } from "@/components/ui";
 import { CtaLink } from "@/components/cta-link";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -34,6 +34,11 @@ export default function HomePage() {
             <CtaLink className="button" ctaId="take_smarter_hustle_assessment" sourcePage="home_hero">Take the Readiness Check <ArrowRight size={17} /></CtaLink>
             <CtaLink className="button button-outline" ctaId="book_coaching_session" sourcePage="home_hero">Request a Coaching Session</CtaLink>
           </div>
+          <HeroStats stats={[
+            { value: "20+", label: "years of experience" },
+            { value: "250+", label: "initiative participants" },
+            { value: "1,000+", label: "new hosts reached" },
+          ]} />
         </div>
         <div className="hero-visual">
           <Photo className="hero-photo" src="/assets/images/herophoto.png" alt="SriiiConsulting community members gathered for a business session" priority />
@@ -65,7 +70,7 @@ export default function HomePage() {
         <div className="signature-tools">
           <article>
             <Eyebrow>HUSTLE READINESS CHECK</Eyebrow>
-            <h3></h3>
+            <h3>Find out where you stand and what to do next.</h3>
             <p>A short self-reflection tool for identifying a focused next step.</p>
             <Link className="text-link" href="/assessment">Take the Readiness Check <ArrowUpRight size={16} /></Link>
           </article>
@@ -78,13 +83,51 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section section-muted">
+      <section className="section section-muted credibility-section">
         <div className="container">
-          <SectionHeading eyebrow="CREDIBILITY WITH CONTEXT" title="Entrepreneurship. Education. Community." centered />
-          <div className="card-grid three credibility-grid">
-            <FeatureCard icon={Lightbulb} title="Entrepreneurship">Practical founder experience.</FeatureCard>
-            <FeatureCard icon={Compass} title="Education & Consulting">Strategy grounded in teaching.</FeatureCard>
-            <FeatureCard icon={UsersRound} title="Community & Global Reach">Local and international community work.</FeatureCard>
+          <SectionHeading eyebrow="CREDIBILITY WITH CONTEXT" title="Entrepreneurship. Education. Community." centered>
+            Experience in practice, built through people and partnerships.
+          </SectionHeading>
+          <div className="credibility-reveal-grid">
+            <article className="credibility-reveal-card" tabIndex={0}>
+              <div className="credibility-card-main">
+                <span className="credibility-icon"><Lightbulb size={24} /></span>
+                <span className="credibility-kicker">01 / BUILD</span>
+                <h3>Entrepreneurship</h3>
+                <p>From idea to sustainable venture.</p>
+                <strong className="credibility-stat">20+ <span>years of experience</span></strong>
+              </div>
+              <div className="credibility-card-detail">
+                <strong>Founder-tested perspective</strong>
+                <p>Practical strategy shaped by years of entrepreneurship and hands-on coaching.</p>
+              </div>
+            </article>
+            <article className="credibility-reveal-card" tabIndex={0}>
+              <div className="credibility-card-main">
+                <span className="credibility-icon"><GraduationCap size={24} /></span>
+                <span className="credibility-kicker">02 / LEARN</span>
+                <h3>Education</h3>
+                <p>Tools that turn insight into action.</p>
+                <strong className="credibility-stat">250+ <span>participants since COVID</span></strong>
+              </div>
+              <div className="credibility-card-detail">
+                <strong>Teaching that travels</strong>
+                <p>Consulting and program experience that meets learners where they are and supports next steps.</p>
+              </div>
+            </article>
+            <article className="credibility-reveal-card" tabIndex={0}>
+              <div className="credibility-card-main">
+                <span className="credibility-icon"><Network size={24} /></span>
+                <span className="credibility-kicker">03 / CONNECT</span>
+                <h3>Community</h3>
+                <p>Local roots and global reach.</p>
+                <strong className="credibility-stat">1,000+ <span>new hosts · Philadelphia to Botswana</span></strong>
+              </div>
+              <div className="credibility-card-detail">
+                <strong>Philadelphia to Botswana</strong>
+                <p>Community initiatives and entrepreneurship work spanning local, national, and international settings.</p>
+              </div>
+            </article>
           </div>
         </div>
       </section>

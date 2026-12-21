@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Heart, Lightbulb, ShieldCheck } from "lucide-react";
-import { CtaBanner, Eyebrow, FeatureCard, Photo, SectionHeading } from "@/components/ui";
+import { CtaBanner, Eyebrow, FeatureCard, HeroStats, Photo, SectionHeading } from "@/components/ui";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata({
@@ -19,6 +19,11 @@ export default function AboutPage() {
           <h1>Building Dreams, <span>Scaling Success</span></h1>
           <p>At SriiiConsulting, we are passionate about empowering entrepreneurs and small business owners to build sustainable, profitable ventures without the burnout. With years of experience in business coaching, training, and strategic consulting, we&apos;ve helped hundreds of business owners transform their ideas into thriving enterprises.</p>
           <div className="button-row"><Link className="button" href="/business-coaching">Explore Our Services <ArrowRight size={17} /></Link><Link className="button button-outline" href="/contact">Get In Touch</Link></div>
+          <HeroStats stats={[
+            { value: "20+", label: "years of experience" },
+            { value: "250+", label: "initiative participants" },
+            { value: "Global", label: "Philadelphia to Botswana" },
+          ]} />
         </div>
         <Photo className="hero-photo" src="/assets/images/herophoto.png" alt="A SriiiConsulting community gathering" priority />
       </section>

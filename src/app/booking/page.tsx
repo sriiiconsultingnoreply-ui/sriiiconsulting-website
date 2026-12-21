@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { CalendarDays, CheckCircle2, Clock3, Compass } from "lucide-react";
+import { CalendarDays, CheckCircle2 } from "lucide-react";
 import { BookingForm } from "@/components/booking-form";
-import { Eyebrow, Photo } from "@/components/ui";
+import { Eyebrow, HeroStats, Photo } from "@/components/ui";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -19,10 +19,11 @@ export default function BookingPage() {
           <Eyebrow>LET&apos;S CONNECT</Eyebrow>
           <h1>Find the next move for <span>your business.</span></h1>
           <p>Tell us what support you are looking for. Qualified requests will receive next steps and a personalized scheduling link.</p>
-          <div className="booking-trust">
-            <span><Clock3 size={16} /> 30–90 minute options</span>
-            <span><Compass size={16} /> Coaching matched to your needs</span>
-          </div>
+          <HeroStats stats={[
+            { value: "30–90", label: "minute options" },
+            { value: "1:1", label: "personal conversation" },
+            { value: "Remote", label: "wherever you are" },
+          ]} />
         </div>
         <Photo className="hero-photo" src="/assets/images/reed.JPG" alt="SriiiConsulting coaching conversation" priority />
       </section>

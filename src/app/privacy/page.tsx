@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PrivacySettingsButton } from "@/components/privacy-settings-button";
+import { HeroStats } from "@/components/ui";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata({
@@ -16,6 +17,11 @@ export default function PrivacyPage() {
           <p className="eyebrow">YOUR PRIVACY</p>
           <h1>Privacy Notice</h1>
           <p>This notice explains how SriiiConsulting handles information when you use this website.</p>
+          <HeroStats stats={[
+            { value: "Consent", label: "where optional tracking applies" },
+            { value: "Control", label: "privacy choices available" },
+            { value: "Direct", label: "questions can be emailed" },
+          ]} />
         </div>
       </section>
       <section className="section container privacy-content">

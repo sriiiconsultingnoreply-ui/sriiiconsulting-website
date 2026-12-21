@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowRight, Check, Compass, Lightbulb, UsersRound } from "lucide-react";
-import { CtaBanner, Eyebrow, FeatureCard, Photo, SectionHeading } from "@/components/ui";
+import { CtaBanner, Eyebrow, FeatureCard, HeroStats, Photo, SectionHeading } from "@/components/ui";
 import { CtaLink } from "@/components/cta-link";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -22,6 +22,11 @@ export default function AcceleratorPage() {
           <h1>Turn Hustle into <span>Impact</span></h1>
           <p>A hands-on accelerator for side hustlers, creatives, and change-makers ready to move from idea to income with clarity, strategy, and community.</p>
           <div className="button-row"><a className="button" href="/enroll">Register Now <ArrowRight size={17} /></a></div>
+          <HeroStats stats={[
+            { value: "12", label: "step planning experience" },
+            { value: "Hands-on", label: "practical learning" },
+            { value: "Community", label: "accountability and support" },
+          ]} />
         </div>
         <div className="hero-visual">
           <Photo className="hero-photo" src="/assets/images/edited.png" alt="SriiiConsulting accelerator" priority />

@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Check, Compass, Settings2, Sparkles } from "lucide-react";
 import { CtaLink } from "@/components/cta-link";
-import { CtaBanner, Eyebrow } from "@/components/ui";
+import { CtaBanner, Eyebrow, HeroStats } from "@/components/ui";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -51,6 +51,11 @@ export default function PhillyHostingSupportPage() {
                 Explore the support <ArrowDown size={15} />
               </Link>
             </div>
+            <HeroStats stats={[
+              { value: "Evergreen", label: "host education" },
+              { value: "Independent", label: "coaching support" },
+              { value: "Local", label: "Philadelphia focus" },
+            ]} />
             <p className="airbnb-hero-note"><Check size={15} /> Independent coaching, grounded in your real hosting setup.</p>
             <small>Independent business coaching. SriiiConsulting is not affiliated with or endorsed by Airbnb.</small>
           </div>

@@ -6,6 +6,23 @@ export function Eyebrow({ children }: { children: React.ReactNode }) {
   return <span className="eyebrow">{children}</span>;
 }
 
+export function HeroStats({
+  stats,
+}: {
+  stats: Array<{ value: string; label: string }>;
+}) {
+  return (
+    <div className="hero-stats" aria-label="Highlights">
+      {stats.map((stat) => (
+        <div key={`${stat.value}-${stat.label}`}>
+          <strong>{stat.value}</strong>
+          <span>{stat.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function SectionHeading({
   eyebrow,
   title,

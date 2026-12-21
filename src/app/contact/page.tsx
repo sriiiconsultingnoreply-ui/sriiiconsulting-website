@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarDays, Mail, MapPin } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
 import { CtaLink } from "@/components/cta-link";
-import { Eyebrow, Photo } from "@/components/ui";
+import { Eyebrow, HeroStats, Photo } from "@/components/ui";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata({
@@ -24,6 +24,11 @@ export default function ContactPage() {
           </h2>
           <p>Whether you&apos;re looking to scale your side hustle or refine your corporate strategy, we&apos;re here to provide the clarity and coaching you need.</p>
           <div className="button-row"><a className="button" href="#contact-form">Send an Inquiry <ArrowRight size={17} /></a><CtaLink className="button button-outline" ctaId="book_free_discovery_call" sourcePage="contact_hero">Request a Discovery Call</CtaLink></div>
+          <HeroStats stats={[
+            { value: "1", label: "business-day response target" },
+            { value: "Remote", label: "coaching and support" },
+            { value: "Multi", label: "ways to connect" },
+          ]} />
         </div>
         <Photo className="hero-photo" src="/assets/images/woman.png" alt="SriiiConsulting community members in conversation" priority />
       </section>

@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { AcceleratorEnrollmentForm } from "@/components/accelerator-enrollment-form";
 import { CtaLink } from "@/components/cta-link";
-import { Eyebrow, Photo } from "@/components/ui";
+import { Eyebrow, HeroStats, Photo } from "@/components/ui";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata({
@@ -23,6 +23,11 @@ export default function EnrollPage() {
             <span><Check size={15} /> Practical business foundations</span>
             <span><Check size={15} /> Guidance and accountability</span>
           </div>
+          <HeroStats stats={[
+            { value: "12", label: "step action plan" },
+            { value: "Hands-on", label: "practical learning" },
+            { value: "Guided", label: "accountability" },
+          ]} />
         </div>
         <Photo className="hero-photo" src="/assets/images/edited.png" alt="SriiiConsulting Side Hustle Accelerator" priority />
       </section>
