@@ -6,14 +6,11 @@ import { ArrowUpRight, Instagram, Linkedin } from "lucide-react";
 import { getCta, trackCtaLink } from "@/config/ctas";
 import { FormEvent, useState } from "react";
 import { trackGaEvent } from "@/lib/analytics";
-import { TurnstileWidget } from "@/components/turnstile-widget";
 import { PrivacySettingsButton } from "@/components/privacy-settings-button";
 
 export function SiteFooter() {
   const bookingCta = getCta("book_free_discovery_call");
   const [newsletterStatus, setNewsletterStatus] = useState("");
-  const [turnstileToken, setTurnstileToken] = useState("");
-  const [challengeVersion, setChallengeVersion] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   async function subscribe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,7 +23,7 @@ export function SiteFooter() {
       const response = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, consent: values.consent === "on", sourcePage: window.location.pathname, cfTurnstileResponse: turnstileToken }),
+        body: JSON.stringify({ ...values, consent: values.consent === "on", sourcePage: window.location.pathname }),
       });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "Unable to subscribe.");
@@ -37,8 +34,6 @@ export function SiteFooter() {
     } catch (error) {
       setNewsletterStatus(error instanceof Error ? error.message : "Unable to subscribe.");
     } finally {
-      setTurnstileToken("");
-      setChallengeVersion((version) => version + 1);
       setIsSubmitting(false);
     }
   }
@@ -87,8 +82,7 @@ export function SiteFooter() {
             <input name="email" type="email" placeholder="Email address" required maxLength={254} />
             <label><input name="consent" type="checkbox" required /> I agree to receive SriiiConsulting emails.</label>
             <input name="website" className="honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-            <TurnstileWidget key={challengeVersion} action="newsletter" onToken={setTurnstileToken} />
-            <button type="submit" disabled={!turnstileToken || isSubmitting}>Subscribe Now</button>
+            <button type="submit" disabled={isSubmitting}>Subscribe Now</button>
           </form>
           {newsletterStatus && <span className="newsletter-status" role="status">{newsletterStatus}</span>}
         </div>

@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
 import { processSubmission } from "@/lib/workflow-engine";
 import { checkPublicRateLimit } from "@/lib/rate-limit";
-import { verifyTurnstile } from "@/lib/turnstile";
 
 export async function POST(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (!checkPublicRateLimit(`newsletter:${forwarded}`, 6).allowed) {
     return NextResponse.json({ error: "Please wait a moment before subscribing again." }, { status: 429 });
   }
-  let body: { email?: unknown; firstName?: unknown; consent?: unknown; sourcePage?: unknown; website?: unknown; cfTurnstileResponse?: unknown };
+  let body: { email?: unknown; firstName?: unknown; consent?: unknown; sourcePage?: unknown; website?: unknown };
   try {
     body = await request.json() as typeof body;
   } catch {
@@ -16,10 +15,6 @@ export async function POST(request: Request) {
   }
   if (typeof body.website === "string" && body.website.trim()) {
     return NextResponse.json({ ok: true }, { status: 202 });
-  }
-  const turnstile = await verifyTurnstile(request, body.cfTurnstileResponse, "newsletter");
-  if (!turnstile.ok) {
-    return NextResponse.json({ error: "Please complete the security check and try again." }, { status: 403 });
   }
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const firstName = typeof body.firstName === "string" ? body.firstName.trim().slice(0, 80) : "";
