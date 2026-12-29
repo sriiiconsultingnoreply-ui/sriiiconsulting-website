@@ -19,7 +19,7 @@ export default function BookingPage() {
           <Eyebrow>LET&apos;S CONNECT</Eyebrow>
           <h1>Find the next move for <span>your business.</span></h1>
           <p>Tell us what support you are looking for. Qualified requests will receive next steps and a personalized scheduling link.</p>
-          <HeroStats stats={[
+          <HeroStats variant="booking" stats={[
             { value: "30–90", label: "minute options" },
             { value: "1:1", label: "personal conversation" },
             { value: "Remote", label: "wherever you are" },
@@ -41,8 +41,13 @@ export default function BookingPage() {
               <CalendarDays size={18} />
               <p><strong>Request-based scheduling</strong><br />This form sends a booking request. It does not confirm a calendar appointment until SriiiConsulting schedules it.</p>
             </div>
+            <div className="booking-path" aria-label="Booking conversation path">
+              <div><span>01</span><strong>Share your context</strong></div>
+              <div><span>02</span><strong>Clarify the next move</strong></div>
+              <div><span>03</span><strong>Receive follow-up</strong></div>
+            </div>
           </aside>
-          <BookingForm />
+          <span data-concierge-target="booking"><BookingForm /></span>
         </div>
       </section>
     </>

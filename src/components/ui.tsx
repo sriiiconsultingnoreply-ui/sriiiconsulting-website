@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
+import { AnimatedMetric } from "@/components/animated-metric";
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   return <span className="eyebrow">{children}</span>;
@@ -8,14 +9,16 @@ export function Eyebrow({ children }: { children: React.ReactNode }) {
 
 export function HeroStats({
   stats,
+  variant = "default",
 }: {
   stats: Array<{ value: string; label: string }>;
+  variant?: "default" | "home" | "coaching" | "accelerator" | "assessment" | "booking" | "contact" | "resources" | "about" | "shorty";
 }) {
   return (
-    <div className="hero-stats" aria-label="Highlights">
+    <div className={`hero-stats hero-stats--${variant}`} aria-label="Highlights">
       {stats.map((stat) => (
         <div key={`${stat.value}-${stat.label}`}>
-          <strong>{stat.value}</strong>
+          <AnimatedMetric value={stat.value} />
           <span>{stat.label}</span>
         </div>
       ))}

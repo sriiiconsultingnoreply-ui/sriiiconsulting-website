@@ -11,7 +11,6 @@ import {
   Settings,
   Sparkles,
   UserRoundCheck,
-  Workflow,
 } from "lucide-react";
 
 const nav = [
@@ -19,12 +18,11 @@ const nav = [
   { href: "/crm/contacts", label: "Contacts", icon: ContactRound },
   { href: "/crm/enquiries", label: "Enquiries", icon: UserRoundCheck },
   { href: "/crm/bookings", label: "Bookings", icon: CalendarDays },
-  { href: "/crm/journeys", label: "Journeys", icon: Workflow },
   { href: "/crm/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/crm/resources", label: "Resources", icon: Download },
   { href: "/crm/insights", label: "AI intelligence", icon: Sparkles },
   { href: "/crm/follow-ups", label: "Follow-ups", icon: UserRoundCheck },
-  { href: "/crm/automation", label: "Automation", icon: Workflow },
+  { href: "/crm/automation", label: "Automation", icon: Sparkles },
   { href: "/crm/cleaning", label: "Data cleaning", icon: UserRoundCheck },
   { href: "/crm/settings", label: "Settings", icon: Settings },
 ];

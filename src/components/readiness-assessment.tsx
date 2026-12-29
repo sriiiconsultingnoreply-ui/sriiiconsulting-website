@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, RotateCcw } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { useState } from "react";
 import { trackGaEvent } from "@/lib/analytics";
 import { TurnstileWidget } from "@/components/turnstile-widget";
@@ -75,18 +75,6 @@ export function ReadinessAssessment({ modal = false }: { modal?: boolean }) {
     }
   }
 
-  function reset() {
-    setStep(-1);
-    setName("");
-    setEmail("");
-    setAnswers(Array(READINESS_QUESTION_COUNT).fill(5));
-    setComplete(false);
-    setSubmitted(false);
-    setSubmitError("");
-    setConsent(false);
-    setSheetSync(null);
-  }
-
   if (complete) {
     return (
       <div className="hustle-result">
@@ -130,7 +118,6 @@ export function ReadinessAssessment({ modal = false }: { modal?: boolean }) {
         ) : (
           <p className="hustle-status">Your result is shown above. We are saving it to SriiiConsulting&apos;s follow-up system.</p>
         )}
-        <button type="button" className="button button-outline hustle-reset" onClick={reset}><RotateCcw size={15} /> Retake the check</button>
       </div>
     );
   }

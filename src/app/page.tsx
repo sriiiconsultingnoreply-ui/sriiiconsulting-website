@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Compass, GraduationCap, Lightbulb, Network, UsersRound } from "lucide-react";
 import { CtaBanner, Eyebrow, FeatureCard, HeroStats, Photo, SectionHeading } from "@/components/ui";
 import { CtaLink } from "@/components/cta-link";
+import { BusinessJourney } from "@/components/business-journey";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata({
@@ -31,19 +32,23 @@ export default function HomePage() {
           <h1>Build a business that <span>works for you</span>.</h1>
           <p>Practical coaching and tools for entrepreneurs building sustainable businesses.</p>
           <div className="button-row">
-            <CtaLink className="button" ctaId="take_smarter_hustle_assessment" sourcePage="home_hero">Take the Readiness Check <ArrowRight size={17} /></CtaLink>
-            <CtaLink className="button button-outline" ctaId="book_coaching_session" sourcePage="home_hero">Request a Coaching Session</CtaLink>
+            <CtaLink className="button" ctaId="take_smarter_hustle_assessment" sourcePage="home_hero"><span data-concierge-target="assessment">Take the Readiness Check <ArrowRight size={17} /></span></CtaLink>
+            <CtaLink className="button button-outline" ctaId="book_coaching_session" sourcePage="home_hero"><span data-concierge-target="booking">Request a Coaching Session</span></CtaLink>
           </div>
-          <HeroStats stats={[
+          <HeroStats variant="home" stats={[
             { value: "20+", label: "years of experience" },
             { value: "250+", label: "initiative participants" },
             { value: "1,000+", label: "new hosts reached" },
           ]} />
         </div>
         <div className="hero-visual">
+          <div className="hero-orbit hero-orbit-one"><span>IDEA</span></div>
+          <div className="hero-orbit hero-orbit-two"><span>NEXT STEP</span></div>
           <Photo className="hero-photo" src="/assets/images/herophoto.png" alt="SriiiConsulting community members gathered for a business session" priority />
         </div>
       </section>
+
+      <BusinessJourney />
 
       <section className="section section-muted">
         <div className="container">

@@ -21,8 +21,8 @@ export default function AcceleratorPage() {
           <Eyebrow>SRIIICONSULTING SUSTAINABLE SIDE HUSTLE ACCELERATOR</Eyebrow>
           <h1>Turn Hustle into <span>Impact</span></h1>
           <p>A hands-on accelerator for side hustlers, creatives, and change-makers ready to move from idea to income with clarity, strategy, and community.</p>
-          <div className="button-row"><a className="button" href="/enroll">Register Now <ArrowRight size={17} /></a></div>
-          <HeroStats stats={[
+          <div className="button-row"><a className="button" href="/enroll" data-concierge-target="accelerator">Register Now <ArrowRight size={17} /></a></div>
+          <HeroStats variant="accelerator" stats={[
             { value: "12", label: "step planning experience" },
             { value: "Hands-on", label: "practical learning" },
             { value: "Community", label: "accountability and support" },

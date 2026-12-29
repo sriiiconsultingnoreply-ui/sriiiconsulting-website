@@ -99,11 +99,6 @@ export function AnalyticsConsentAndTracking() {
           <Analytics />
           <SpeedInsights />
           <Script
-            id="constant-contact-tracking"
-            src="https://static.ctctcdn.com/asset/tracking/loader.umd.js?c=8bb34fa3-3816-4271-a802-23ba87770ad6"
-            strategy="afterInteractive"
-          />
-          <Script
             src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
             strategy="afterInteractive"
           />

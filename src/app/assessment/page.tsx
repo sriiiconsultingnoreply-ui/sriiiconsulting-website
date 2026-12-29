@@ -21,8 +21,8 @@ export default function AssessmentPage() {
           <h1>Work <span>Smarter.</span> Measure Your Hustle Readiness.</h1>
           <p>Scaling a business requires more than long hours. It takes a strategic mindset and sustainable systems. This assessment helps you reflect on your readiness in about 2 minutes.</p>
           <p><strong>This check is for self-reflection, not a validated diagnostic or professional determination.</strong></p>
-          <div className="button-row"><a className="button" href="#readiness-check">Take the Smarter Hustle Readiness Check <ArrowRight size={17} /></a><a className="button button-outline" href="#sample-report">View Sample Report</a></div>
-          <HeroStats stats={[
+          <div className="button-row"><a className="button" href="#readiness-check" data-concierge-target="assessment">Take the Smarter Hustle Readiness Check <ArrowRight size={17} /></a><a className="button button-outline" href="#sample-report">View Sample Report</a></div>
+          <HeroStats variant="assessment" stats={[
             { value: "11", label: "questions" },
             { value: "~2 min", label: "to complete" },
             { value: "Private", label: "and consent-led" },

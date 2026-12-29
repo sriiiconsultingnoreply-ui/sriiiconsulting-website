@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/cron/crm-cycle",
+      "schedule": "15 12 * * *"
+    },
+    {
       "path": "/api/cron/campaign-automation",
       "schedule": "30 23 * * *"
     }

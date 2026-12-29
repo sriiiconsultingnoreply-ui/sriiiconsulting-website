@@ -48,7 +48,7 @@ function loadTurnstileScript(): Promise<void> {
     target.addEventListener("load", handleLoad, { once: true });
     target.addEventListener("error", handleError, { once: true });
     if (!script) {
-      target.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+      target.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       target.async = true;
       target.defer = true;
       target.dataset.sriiTurnstile = "true";

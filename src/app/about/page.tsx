@@ -19,7 +19,7 @@ export default function AboutPage() {
           <h1>Building Dreams, <span>Scaling Success</span></h1>
           <p>At SriiiConsulting, we are passionate about empowering entrepreneurs and small business owners to build sustainable, profitable ventures without the burnout. With years of experience in business coaching, training, and strategic consulting, we&apos;ve helped hundreds of business owners transform their ideas into thriving enterprises.</p>
           <div className="button-row"><Link className="button" href="/business-coaching">Explore Our Services <ArrowRight size={17} /></Link><Link className="button button-outline" href="/contact">Get In Touch</Link></div>
-          <HeroStats stats={[
+          <HeroStats variant="about" stats={[
             { value: "20+", label: "years of experience" },
             { value: "250+", label: "initiative participants" },
             { value: "Global", label: "Philadelphia to Botswana" },
@@ -31,6 +31,29 @@ export default function AboutPage() {
         <div className="container story-strip founder-strip">
           <Photo src="/assets/images/sam.jpg" alt="Sam Reed, SriiiConsulting business coach" />
           <div><Eyebrow>OUR STORY</Eyebrow><h2>Success is not about working harder.</h2><p>We believe success isn&apos;t about working harder, it&apos;s about working smarter. Our mission is to provide you with the tools, knowledge, and support you need to scale your business while maintaining work-life balance.</p></div>
+        </div>
+      </section>
+      <section className="about-purpose-section">
+        <div className="about-purpose-intro">
+          <span>OUR ORIGIN</span>
+          <h2>Where Purpose Meets Smart Hustle</h2>
+        </div>
+        <div className="about-purpose-grid">
+          <article>
+            <strong>01</strong>
+            <p>You&apos;ve got vision. Maybe it&apos;s a side hustle, a small business, or an idea that won&apos;t leave you alone. You want to build something real? That&apos;s where we come in.</p>
+            <p>SriiConsulting exists to help entrepreneurs like you turn passion into purpose-driven ventures. With the right strategy, tools, and support, we help you work smarter, not harder, and build a business that fits your life.</p>
+          </article>
+          <article className="about-coach-story">
+            <span>A COACH WHO&apos;S WALKED THE WALK</span>
+            <h3>Built from real hustle, education, and service.</h3>
+            <p>Coach Reed (Samuel Reed, III) started hustling early, from selling newspapers in Philly to launching a tech training company in Botswana after earning his MBA and serving in the U.S. Peace Corps. Back home, he merged his experience as an entrepreneur and educator to launch SriiiConsulting, a mission-driven practice helping others build smarter, with clarity and purpose.</p>
+          </article>
+          <article className="about-purpose-why">
+            <strong>WHY WE EXIST</strong>
+            <p>Because you don&apos;t need more hustle. You need focus, feedback, and a framework. You need someone in your corner. That&apos;s what we&apos;re here for.</p>
+            <p>This isn&apos;t just coaching, it&apos;s a movement to grow what matters and create space for generational wealth, joy, and freedom.</p>
+          </article>
         </div>
       </section>
       <section className="section container">

@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteChatWidget } from "@/components/site-chat-widget";
 import { AnalyticsConsentAndTracking } from "@/components/analytics";
+import { Concierge } from "@/components/concierge";
 import { Suspense } from "react";
 import "./globals.css";
 
@@ -32,6 +33,7 @@ export default function RootLayout({
         <main>{children}</main>
         <SiteFooter />
         <SiteChatWidget />
+        <Concierge />
       </body>
     </html>
   );

@@ -19,8 +19,8 @@ export default function BusinessCoachingPage() {
           <Eyebrow>STRATEGIC BUSINESS COACHING</Eyebrow>
           <h1>Build a business that can <span>grow with you.</span></h1>
           <p>One-to-one coaching for purpose-driven founders who want a clearer strategy, stronger systems, and room to lead without losing themselves.</p>
-          <div className="button-row"><CtaLink className="button" ctaId="book_free_discovery_call" sourcePage="business_coaching_hero">Request a Discovery Call <ArrowRight size={17} /></CtaLink><a className="button button-outline" href="#approach">Explore the approach</a></div>
-          <HeroStats stats={[
+          <div className="button-row"><CtaLink className="button" ctaId="book_free_discovery_call" sourcePage="business_coaching_hero"><span data-concierge-target="coaching">Request a Discovery Call <ArrowRight size={17} /></span></CtaLink><a className="button button-outline" href="#approach">Explore the approach</a></div>
+          <HeroStats variant="coaching" stats={[
             { value: "1:1", label: "personal coaching" },
             { value: "20+", label: "years of experience" },
             { value: "Remote", label: "coaching wherever you are" },

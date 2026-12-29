@@ -212,7 +212,7 @@ export async function processSubmission(input: SubmissionInput) {
         template: teamTemplate,
         idempotencyKey: `team-${leadId}-${input.submissionType}`,
         type: `team_${input.submissionType}`,
-        contactEmail: email,
+        contactEmail: undefined,
       });
     }
   }

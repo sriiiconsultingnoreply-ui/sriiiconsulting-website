@@ -51,7 +51,7 @@ export default function PhillyHostingSupportPage() {
                 Explore the support <ArrowDown size={15} />
               </Link>
             </div>
-            <HeroStats stats={[
+            <HeroStats variant="coaching" stats={[
               { value: "Evergreen", label: "host education" },
               { value: "Independent", label: "coaching support" },
               { value: "Local", label: "Philadelphia focus" },

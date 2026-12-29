@@ -18,12 +18,21 @@ export async function verifyTurnstile(
 
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const remoteip = forwarded || undefined;
+  const canonicalHostname = (() => {
+    try {
+      return new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://sriiiconsulting.org").hostname.toLowerCase();
+    } catch {
+      return "";
+    }
+  })();
   const hostnames = new Set(
     (process.env.TURNSTILE_HOSTNAMES || "")
       .split(",")
-      .map((hostname) => hostname.trim())
+      .map((hostname) => hostname.trim().toLowerCase())
       .filter(Boolean),
   );
+  if (canonicalHostname) hostnames.add(canonicalHostname);
+  if (canonicalHostname === "sriiiconsulting.org") hostnames.add("www.sriiiconsulting.org");
   if (hostnames.size === 0) return { ok: false, reason: "missing_hostnames" };
 
   try {

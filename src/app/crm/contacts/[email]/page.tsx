@@ -7,6 +7,19 @@ export const dynamic = "force-dynamic";
 
 type PageProps = { params: Promise<{ email: string }> };
 
+function readableDate(value: unknown) {
+  if (typeof value !== "string" || !value) return "Unknown time";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Unknown time";
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
 export default async function CrmContactProfilePage({ params }: PageProps) {
   const session = await getCrmSession();
   if (!session) redirect("/crm/login");
@@ -54,7 +67,7 @@ export default async function CrmContactProfilePage({ params }: PageProps) {
                   ...outreach.map((row) => ({ at: row.sent_at, title: `Email: ${row.subject || "Outreach"}`, detail: "" })),
                   ...events.map((row) => ({ at: row.created_at, title: String(row.event_name || "Website activity"), detail: String(row.page || "") })),
                 ].sort((a, b) => String(b.at).localeCompare(String(a.at))).map((item, index) => (
-                  <article key={index}><span>{item.at ? new Date(String(item.at)).toLocaleString() : "Unknown time"}</span><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</article>
+                  <article key={index}><span>{readableDate(item.at)}</span><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</article>
                 ))}
                 {submissions.length === 0 && outreach.length === 0 && events.length === 0 && <p className="crm-empty">No interaction history is available.</p>}
               </div>

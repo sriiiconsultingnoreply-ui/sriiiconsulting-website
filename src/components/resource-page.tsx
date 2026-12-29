@@ -13,12 +13,12 @@ export function ResourcePage() {
           <Eyebrow>THE RESOURCE LIBRARY</Eyebrow>
           <h1>Master the Art of <span>Smart Hustle.</span></h1>
           <p>Unlock our curated collection of frameworks, workshops, and guides designed specifically for purpose-driven entrepreneurs ready to grow without burning out.</p>
-          <HeroStats stats={[
+          <HeroStats variant="resources" stats={[
             { value: "Curated", label: "practical resources" },
             { value: "Searchable", label: "knowledge library" },
             { value: "Download", label: "usable guides and tools" },
           ]} />
-          <ResourceSearch value={query} onChange={setQuery} />
+          <span data-concierge-target="resources"><ResourceSearch value={query} onChange={setQuery} /></span>
         </div>
       </section>
       <ResourceLibrary query={query} onQueryChange={setQuery} />

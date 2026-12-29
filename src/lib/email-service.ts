@@ -157,6 +157,15 @@ export async function sendTransactionalEmail(input: {
       attempts: attemptsBefore + attempt,
       provider_message_id: String(info.messageId || ""),
     });
+    if (supabase && input.contactEmail) {
+      await supabase.from("crm_outreach").insert({
+        email: input.contactEmail.trim().toLowerCase(),
+        template_id: input.type,
+        subject: input.subject,
+      }).then(({ error }) => {
+        if (error) console.warn("Could not record CRM outreach:", error.message);
+      });
+    }
     return { sent: true, duplicate: false, providerMessageId: info.messageId };
   }
   return { sent: false, duplicate: false, reason: "smtp_send_failed" };

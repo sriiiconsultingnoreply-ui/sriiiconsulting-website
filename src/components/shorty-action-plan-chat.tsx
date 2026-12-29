@@ -193,6 +193,60 @@ export function ShortyActionPlanChat() {
     setChat([{ role: "coach", text: "Hi, I’m Coach Sam, your SriiiConsulting digital planning assistant. Let’s build your plan one practical step at a time." }]);
   }
 
+  async function downloadPlanPdf() {
+    try {
+      const { jsPDF } = await import("jspdf");
+      const pdf = new jsPDF({ unit: "pt", format: "letter" });
+      const margin = 54;
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      let y = 58;
+
+      pdf.setFillColor(23, 39, 71);
+      pdf.rect(0, 0, pageWidth, 92, "F");
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(20);
+      pdf.text("SriiiConsulting", margin, 44);
+      pdf.setFontSize(11);
+      pdf.text("Shorty Business Action Plan", margin, 66);
+
+      y = 124;
+      pdf.setTextColor(38, 54, 80);
+
+      fields.filter((field) => field.name !== "email" && field.name !== "contactName").forEach((field) => {
+        const answer = values[field.name]?.trim() || "Not provided";
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(10);
+        const labelLines = pdf.splitTextToSize(field.label, pageWidth - margin * 2) as string[];
+        if (y + 46 + labelLines.length * 12 > pageHeight - 54) {
+          pdf.addPage();
+          y = 54;
+        }
+        pdf.text(labelLines, margin, y);
+        y += labelLines.length * 12 + 6;
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10);
+        const answerLines = pdf.splitTextToSize(answer, pageWidth - margin * 2) as string[];
+        pdf.text(answerLines, margin, y);
+        y += answerLines.length * 13 + 18;
+      });
+
+      pdf.setProperties({
+        title: "SriiiConsulting Shorty Business Action Plan",
+        subject: "Completed planning responses",
+      });
+      const safeName = (values.businessName || "Shorty-Business-Action-Plan")
+        .replace(/[^a-z0-9]+/gi, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 60);
+      pdf.save(`${safeName || "Shorty-Business-Action-Plan"}.pdf`);
+      trackGaEvent("sbap_plan_pdf_downloaded");
+    } catch (error) {
+      setSubmissionError(error instanceof Error ? `PDF download could not start: ${error.message}` : "PDF download could not start. Please try again.");
+    }
+  }
+
   if (complete) {
     const bookCta = getCta("book_coaching_session");
     const acceleratorCta = getCta("apply_accelerator");
@@ -207,7 +261,7 @@ export function ShortyActionPlanChat() {
             ))}
           </div>
           <div className="button-row">
-            <button className="button" type="button" onClick={() => window.print()}><Download size={16} /> Print / Save PDF</button>
+            <button className="button" type="button" onClick={downloadPlanPdf}><Download size={16} /> Download PDF</button>
             <button className="button button-outline" type="button" onClick={() => submitPlan("save")} disabled={pendingAction !== null || !turnstileToken || !consent}>
               <Check size={16} /> {pendingAction === "save" ? "Saving…" : "Save plan"}
             </button>

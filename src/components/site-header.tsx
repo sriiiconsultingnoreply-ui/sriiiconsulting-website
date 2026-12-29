@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getCta, trackCtaLink } from "@/config/ctas";
 
 const links = [
@@ -17,7 +17,25 @@ const links = [
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const bookingCta = getCta("book_coaching_session");
+
+  useEffect(() => {
+    function closeOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setMoreOpen(false);
+      }
+    }
+    function closeWithEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMoreOpen(false);
+    }
+    document.addEventListener("mousedown", closeOutside);
+    document.addEventListener("keydown", closeWithEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOutside);
+      document.removeEventListener("keydown", closeWithEscape);
+    };
+  }, []);
 
   return (
     <header className="site-header">
@@ -41,7 +59,7 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
-          <div className="nav-dropdown">
+          <div className="nav-dropdown" ref={dropdownRef}>
             <button type="button" className="nav-dropdown-toggle" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}>
               More <ChevronDown size={14} />
             </button>

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { getCrmSession } from "@/lib/crm-auth";
 import { getSupabaseAdmin, hasSupabaseAdmin } from "@/lib/supabase-admin";
+import { CrmCycleControls } from "@/components/crm-cycle-controls";
 
 export const dynamic = "force-dynamic";
 
@@ -24,16 +25,43 @@ async function countRows(table: string, filter?: { column: string; value: string
   return error ? null : count ?? 0;
 }
 
+async function countRecent(table: string, column: string, since: string) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return null;
+  const { count, error } = await supabase
+    .from(table)
+    .select("id", { count: "exact", head: true })
+    .gte(column, since);
+  return error ? null : count ?? 0;
+}
+
+async function countFiltered(table: string, column: string, value: string) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return null;
+  const { count, error } = await supabase
+    .from(table)
+    .select("id", { count: "exact", head: true })
+    .eq(column, value);
+  return error ? null : count ?? 0;
+}
+
 export default async function CrmDashboardPage() {
   const session = await getCrmSession();
   if (!session) redirect("/crm/login");
 
   const supabaseAvailable = hasSupabaseAdmin();
-  const [contacts, enquiries, bookings, funnelEvents] = await Promise.all([
+  const now = new Date();
+  const since = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const [contacts, enquiries, bookings, funnelEvents, recentEvents, pendingRecommendations, dueTasks, sentEmails, failedEmails] = await Promise.all([
     countRows("crm_contacts"),
     countRows("lead_submissions", { column: "type", value: "contact" }),
     countRows("lead_submissions", { column: "type", value: "booking_request" }),
     countRows("funnel_events"),
+    countRecent("funnel_events", "created_at", since),
+    countFiltered("crm_ai_recommendations", "status", "pending"),
+    countFiltered("crm_team_tasks", "status", "todo"),
+    countFiltered("automation_email_deliveries", "status", "sent"),
+    countFiltered("automation_email_deliveries", "status", "failed"),
   ]);
 
   const metrics = [
@@ -47,7 +75,6 @@ export default async function CrmDashboardPage() {
     { label: "Leads and Contacts", href: "/crm/contacts", icon: ContactRound, status: "crm_contacts" },
     { label: "Website Enquiries", href: "/crm/enquiries", icon: Inbox, status: "lead_submissions" },
     { label: "Bookings", href: "/crm/bookings", icon: CalendarDays, status: "lead_submissions" },
-    { label: "Customer Journeys", href: "/crm/journeys", icon: UserRoundCheck, status: "funnel_events" },
     { label: "Website Analytics", href: "/crm/analytics", icon: BarChart3, status: "funnel_events" },
     { label: "Resource Downloads", href: "/crm/resources", icon: Download, status: "funnel_events" },
     { label: "AI Business Intelligence", href: "/crm/insights", icon: Sparkles, status: "Groq service ready" },
@@ -93,6 +120,13 @@ export default async function CrmDashboardPage() {
               ? "Some Supabase metrics are unavailable. No trend or lead-quality conclusion can be verified."
               : `${contacts.toLocaleString()} contacts, ${enquiries.toLocaleString()} website enquiries and ${bookings.toLocaleString()} booking requests are currently available in the connected data source.`}</p>
             <Link href="/crm/insights">Open AI intelligence →</Link>
+          </section>
+          <section className="crm-action-strip" aria-label="Actionable CRM status">
+            <article><span>New activity / 7 days</span><strong>{recentEvents === null ? "Unavailable" : recentEvents.toLocaleString()}</strong></article>
+            <article><span>Pending AI recommendations</span><strong>{pendingRecommendations === null ? "Unavailable" : pendingRecommendations.toLocaleString()}</strong></article>
+            <article><span>Open team tasks</span><strong>{dueTasks === null ? "Unavailable" : dueTasks.toLocaleString()}</strong></article>
+            <article><span>Email delivered / failed</span><strong>{sentEmails === null || failedEmails === null ? "Unavailable" : `${sentEmails.toLocaleString()} / ${failedEmails.toLocaleString()}`}</strong></article>
+            <CrmCycleControls />
           </section>
         </>
       )}
